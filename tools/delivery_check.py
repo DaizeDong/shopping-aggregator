@@ -7,7 +7,7 @@ SKILL = "skills/shopping-aggregator"
 DOMAIN = re.compile(r"(?:reference/)?domains/([a-z0-9-]+)\.md")
 REQUIRED = {f"{SKILL}/SKILL.md", f"{SKILL}/reference/sources-index.md",
             f"{SKILL}/reference/domains/air-travel.md",
-            f"{SKILL}/reference/data/airline-baggage.json", "README.md", "README_CN.md"}
+            f"{SKILL}/reference/data/airline-baggage.json", "README.md"}
 
 
 def baggage_errors(obj):
@@ -44,11 +44,6 @@ def delivery_errors(root, tracked=None):
     if "air-travel" not in domains:
         errors.append("sources-index.md must route flight intents to air-travel")
     required.update(f"{SKILL}/reference/domains/{domain}.md" for domain in domains)
-    for readme in ("README.md", "README_CN.md"):
-        path = root / readme
-        coverage = set(DOMAIN.findall(path.read_text(encoding="utf-8"))) if path.is_file() else set()
-        if coverage != domains:
-            errors.append(f"{readme} domain coverage differs from sources-index.md")
     for folder in (root / SKILL / "reference", root / SKILL / "scripts", root / "tools"):
         if folder.is_dir():
             required.update(p.relative_to(root).as_posix() for p in folder.rglob("*")

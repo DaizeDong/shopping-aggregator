@@ -4,7 +4,7 @@ title: shopping-aggregator
 type: software
 authors:
   - alias: DaizeDong
-abstract: "Thin orchestration skill for CONSUMER shopping price comparison. Triages a buy intent (product + region + budget + urgency) across 14 commercial-shopping domains (Amazon US, eBay/Walmart/Target, auction-resale, Taobao/Tmall, JD/Pinduoduo, cross-border/海淘, browser-extensions + coupons, mobile apps + deal aggregators, grocery-CPG, AI shopping assistants, Claude MCPs, OSS self-host trackers, hotel-travel lodging price compare, air-travel airfare comparison), detects which specialized shopping MCP/extension/tool is connected, guides installing missing ones, and delegates the heavy live-price fetch + history lookup + adversarial verification to playwright MCP, BigGo MCP, Keepa, deep-research, or market-intel's research harness. Ships a curated source matrix for each domain, per-tool how-to docs (install + auth + usage + gotchas), and price-specific quality guardrails (snapshot timestamp + stock state + landed cost normalization + coupon-cart verification + trust tiers per retailer). Sister skill to market-intel: market-intel handles broad commercial research / seller-side intel, shopping-aggregator handles consumer-purchase price comparison."
+abstract: "Compare consumer purchases by what you would actually pay at checkout, with every price read live, dated and verified, and buy on explicit instruction."
 version: "0.10.0"
 license: MIT
 repository-code: "https://github.com/DaizeDong/shopping-aggregator"
@@ -14,7 +14,6 @@ references:
     title: skill-smith
     authors:
       - alias: DaizeDong
-    version: "0.2.0"
     license: MIT
     repository-code: "https://github.com/DaizeDong/skill-smith"
     url: "https://github.com/DaizeDong/skill-smith"
