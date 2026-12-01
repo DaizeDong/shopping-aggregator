@@ -12,15 +12,15 @@ of per-machine lanes: a write appends to <ledger>.d/<CLAUDE_MACHINE_ID>.jsonl (a
 the write; there is no default lane) and check reads every lane. The root is selected
 exactly as the doctor selects it (--config-dir, SHOPPING_AGGREGATOR_CONFIG, then the
 fleet_guards resolver), and the write is refused when the environment would send the tools/ commands to
-a different root (tools/config_selection.py). Environment variables do not survive between an
+a different root (scripts/config_selection.py). Environment variables do not survive between an
 agent's tool calls, so a run that is not about the default root passes the same --config-dir to
 every command.
 
-Reading degrades; writing fails closed. A row is validated against tools/config_schema.py before
+Reading degrades; writing fails closed. A row is validated against scripts/config_schema.py before
 anything is opened, and the writer refuses even what the checker only warns about. A purchase row
 must name the selected root's profile_id itself: the writer never fills it in, because a default
 would file one person's order under whichever root happened to be selected. Writes go through
-tools/evaluation_store.py, which keeps the destination inside the root's data/ in a separate
+scripts/evaluation_store.py, which keeps the destination inside the root's data/ in a separate
 versioned companion outside this repository (path checks only, no runtime visibility proof) and
 replaces the file atomically, under a lock kept in that repository's git directory, so concurrent
 appends cannot drop each other's rows. Rows are read and written as UTF-8 whatever the console's
@@ -42,8 +42,7 @@ import time
 from config_runtime import ConfigRuntime
 from machine_role import machine_id
 
-REPO = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO / "tools"))
+REPO = Path(__file__).resolve().parents[3]
 from config_schema import (live_run_problems, load_strict_json, loads_strict,  # noqa: E402
                            profile_id_of, profile_problems, purchase_problems)
 from config_selection import environment_problem, selection_checks  # noqa: E402

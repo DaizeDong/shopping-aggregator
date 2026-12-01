@@ -49,7 +49,7 @@ def delivery_errors(root, tracked=None):
         coverage = set(DOMAIN.findall(path.read_text(encoding="utf-8"))) if path.is_file() else set()
         if coverage != domains:
             errors.append(f"{readme} domain coverage differs from sources-index.md")
-    for folder in (root / SKILL / "reference", root / "tools"):
+    for folder in (root / SKILL / "reference", root / SKILL / "scripts", root / "tools"):
         if folder.is_dir():
             required.update(p.relative_to(root).as_posix() for p in folder.rglob("*")
                             if p.is_file() and p.suffix in (".md", ".json", ".jsonl", ".py"))

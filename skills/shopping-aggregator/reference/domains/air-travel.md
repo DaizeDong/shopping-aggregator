@@ -28,9 +28,9 @@ number alone cannot establish that two offers sell the same product.
 | Skiplagged | ④ browser / available public response | E2 corroboration; a hidden-city itinerary requires explicit disclosure of its restrictions |
 | Ticket agency or consolidator | ④ selected written quote / booking page | Seller-specific E1 only for its own offer; independently verify ticketing, refunds and fees |
 
-The repository's `tools/flight_probe.py` parses prices inside their own offer
+The repository's `scripts/flight_probe.py` parses prices inside their own offer
 cards. An unpriced card remains `price_unavailable`; it must never receive a
-neighboring price. Run `python tools/flight_probe.py selftest` before relying on
+neighboring price. Run `python scripts/flight_probe.py selftest` before relying on
 its parser. This checks parser behavior, not live site availability.
 
 Confirm ranked fares with a second independent transport. Two reads of the same
@@ -57,7 +57,7 @@ tax, baggage, seat, payment, or refund terms produce `not_comparable`, not zero.
 Show an indicative quote or a clearly assumed range separately from verified
 totals. Do not call it the lowest total or equivalent to another fare.
 
-`tools/flight_cost.py` checks a private quote JSON with `variant_key`, `currency`,
+`scripts/flight_cost.py` checks a private quote JSON with `variant_key`, `currency`,
 `terms`, and selected-source observations. Each term has `status` and `value`;
 cost terms are `fare`, `tax`, `checked_bags`, `cabin_bags`, `seat_selection`, `payment_fx`, with
 `fare_brand` and `refund_terms` as text. Sources carry `source_url`, `fetched_at`,
@@ -65,7 +65,7 @@ cost terms are `fare`, `tax`, `checked_bags`, `cabin_bags`, `seat_selection`, `p
 `reference/scenario-eval/flight-quote-fixture.json` illustrates the shape only.
 Included or unneeded baggage requires a verified zero cost, not an omitted term.
 
-Run `python tools/flight_cost.py <private-quote-path>` from the repository root.
+Run `python scripts/flight_cost.py <private-quote-path>` from the repository root.
 The checker validates declared evidence and arithmetic. It does not fetch the
 sources or establish that transport labels are honest. A fresh verifier must
 re-open the selected offers and substantiate those declarations. Only then may

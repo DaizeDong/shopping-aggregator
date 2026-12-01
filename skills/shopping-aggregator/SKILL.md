@@ -9,9 +9,10 @@ Compare purchases using current evidence and the price/coverage rules below.
 Delegate retrieval, history and side research to available tools. Follow
 [PHILOSOPHY](../../PHILOSOPHY.md) and [CONSTITUTION](../../CONSTITUTION.md).
 
-Resolve `reference/` relative to this file; run `tools/` and `scripts/` commands
-from the package root two levels above its real path (resolve a linked skill
-directory first). Discover and probe tools on the current host.
+Resolve `reference/` and `scripts/` relative to this file and run `scripts/`
+commands from this directory (resolve a linked skill directory first). The
+repository's `tools/` commands, used only by a source refresh, run from the
+repository root two levels up. Discover and probe tools on the current host.
 
 ## Scope
 
@@ -169,7 +170,7 @@ For flights include taxes, checked/cabin bags, seats and actual payment/FX
 fees. Read [baggage collection requirements](reference/data/airline-baggage.json);
 it supplies no verified fee defaults. Unknown brand, baggage, tax, refund or
 payment terms make offers non-comparable. Verify the selected fare's terms and
-use `python tools/flight_cost.py <private-quote-path>` to check declared evidence
+use `python scripts/flight_cost.py <private-quote-path>` to check declared evidence
 and total completeness. A successful arithmetic check still requires the fresh
 selected-source verification described in the flight shard.
 
@@ -234,7 +235,7 @@ Keep these IDs stable; the rubric and evidence schema cite them.
   available. Multiple listings by one seller are one seller observation.
 - **#13 Card attribution:** read a price only from its own offer card or API
   record. Preserve `price_unavailable`; never borrow a nearby price. Run
-  `python tools/flight_probe.py selftest` before using the flight parser.
+  `python scripts/flight_probe.py selftest` before using the flight parser.
 - **#14 Flight corroboration:** require a second independent transport for a
   ranked fare. Repeated endpoint/cache reads count once. Reconcile disagreement
   under #7; absence on one transport is not evidence of no available flight.

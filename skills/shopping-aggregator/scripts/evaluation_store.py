@@ -14,7 +14,7 @@ from pathlib import Path
 import stat
 import uuid
 
-TOOL_ROOT = Path(__file__).resolve().parents[1]
+TOOL_ROOT = Path(__file__).resolve().parents[3]
 SKILL = "shopping-aggregator"
 
 

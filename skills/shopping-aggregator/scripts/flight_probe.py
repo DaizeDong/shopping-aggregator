@@ -6,8 +6,8 @@ Missing prices remain unavailable. The offline selftest checks cross-card leakag
 duration parsing and absence logic; it does not verify live site access.
 
 Usage from the package root:
-    python tools/flight_probe.py selftest
-    python tools/flight_probe.py search ORIGIN DESTINATION YYYY-MM-DD
+    python scripts/flight_probe.py selftest
+    python scripts/flight_probe.py search ORIGIN DESTINATION YYYY-MM-DD
 
 All probe output is E2 metasearch evidence. Obtain selected airline/seller E1
 evidence and fare-brand, baggage, tax and refund terms before total ranking.

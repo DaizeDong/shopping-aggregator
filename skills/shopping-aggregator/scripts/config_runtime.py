@@ -98,10 +98,10 @@ class ConfigRuntime:
     """A separate resolver instance for one emitted consumer, including linked worktrees."""
 
     def __init__(self, requested_skill=None):
-        self.consumer = Path(__file__).resolve().parent.parent
-        actual_root = Path(_git(self.consumer, "rev-parse", "--show-toplevel")).resolve()
-        if actual_root != self.consumer:
-            raise ConfigError("Config commands must live in the consumer's scripts/ directory.")
+        here = Path(__file__).resolve().parent
+        self.consumer = Path(_git(here, "rev-parse", "--show-toplevel")).resolve()
+        if here not in (self.consumer / "scripts", *self.consumer.glob("skills/*/scripts")):
+            raise ConfigError("Config commands must live in the consumer's skills/<name>/scripts/ directory.")
         try:
             plugin = json.loads((self.consumer / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:

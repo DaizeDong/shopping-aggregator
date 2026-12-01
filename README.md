@@ -94,8 +94,8 @@ defines the supported files and fields; buyer state must not be duplicated in ag
 memory or script defaults.
 
 ```bash
-python scripts/init_config.py        # find the companion; without one, pass --out <dir>
-python scripts/verify_config.py      # doctor: prints the selected root; NOT READY until the profile is filled
+python skills/shopping-aggregator/scripts/init_config.py        # find the companion; without one, pass --out <dir>
+python skills/shopping-aggregator/scripts/verify_config.py      # doctor: prints the selected root; NOT READY until the profile is filled
 ```
 
 Discovery order: `--config-dir` (or `--out` for init), then `$SHOPPING_AGGREGATOR_CONFIG`, then the `fleet_guards` resolver order: `$SHOPPING_AGGREGATOR_DATA_DIR`, then a sibling `shopping-aggregator-config/` next to this repository. There is no home-directory location. A leftover `SHOPPING_AGGREGATOR_DATA_DIR` must equal the selected root's `data/`, or the doctor fails. The root must sit in a PRIVATE versioned repository before it holds real values.

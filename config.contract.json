@@ -27,14 +27,14 @@
       "registry.json.tools"
     ],
     "initializer": {
-      "path": "scripts/init_config.py",
+      "path": "skills/shopping-aggregator/scripts/init_config.py",
       "args": [
         "--out",
         "{output}"
       ]
     },
     "doctor": {
-      "path": "scripts/verify_config.py",
+      "path": "skills/shopping-aggregator/scripts/verify_config.py",
       "args": []
     }
   }

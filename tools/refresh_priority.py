@@ -56,6 +56,7 @@ import sys
 
 # Sibling modules in this tools/ directory are imported by bare name.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "shopping-aggregator", "scripts"))
 try:
     from fleet_guards.runtime import companion_resolver  # noqa: E402
 except ImportError as exc:

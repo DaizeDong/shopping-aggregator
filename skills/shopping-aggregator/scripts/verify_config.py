@@ -23,7 +23,6 @@ import sys
 
 from config_runtime import ConfigRuntime, env_var, secrets_ignore_problems
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from config_schema import (forwarder_table_problems, live_run_problems, load_strict_json,  # noqa: E402
                            loads_strict, profile_id_of, profile_problems, purchase_problems,
                            rate_table_ok)

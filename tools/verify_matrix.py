@@ -79,6 +79,7 @@ from urllib.parse import urlsplit
 
 # Sibling modules in this tools/ directory are imported by bare name.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "shopping-aggregator", "scripts"))
 try:
     from fleet_guards.runtime import companion_resolver  # noqa: E402
 except ImportError as exc:
@@ -477,8 +478,8 @@ def run_checks():
     # (.dataclass.json). What the repo publishes is the SHAPE, live-runs.jsonl.example, and that is
     # the whole of what a fresh clone knows about the lines it is expected to produce. So the schema
     # is now the BLOCKING half of this check: an uninitialized tool still has to be a usable one.
-    # The row schema lives in tools/config_schema.py, shared with scripts/ledger.py (the writer) and
-    # scripts/verify_config.py (the doctor), so the gate and the writer cannot disagree about a row.
+    # The row schema lives in skills/shopping-aggregator/scripts/config_schema.py, shared with skills/shopping-aggregator/scripts/ledger.py (the writer) and
+    # skills/shopping-aggregator/scripts/verify_config.py (the doctor), so the gate and the writer cannot disagree about a row.
     from config_schema import live_run_problems, loads_strict
     from config_selection import environment_problem
 
