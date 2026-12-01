@@ -18,10 +18,10 @@
     {
       "artifact_id": "profile",
       "path_pattern": "profile.json",
-      "purpose": "Current owner configuration, reference inputs or append-only observations.",
+      "purpose": "The buyer's settings: market, destination, memberships, store credit, checkout permissions and purchase defaults.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "The owner, through scripts/init_config.py and later hand edits",
+      "consumer_or_final_deliverable": "scripts/verify_config.py, scripts/ledger.py and every shopping run (SKILL.md)",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -31,10 +31,10 @@
     {
       "artifact_id": "registry",
       "path_pattern": "registry.json",
-      "purpose": "Current owner configuration, reference inputs or append-only observations.",
+      "purpose": "Which optional sources (MCP servers, REST and python-lib tools) this root has set up.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "The owner, through scripts/init_config.py and later hand edits",
+      "consumer_or_final_deliverable": "scripts/verify_config.py, tools/verify_matrix.py and the source routing in SKILL.md",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -44,10 +44,10 @@
     {
       "artifact_id": "metadata",
       "path_pattern": "README.md",
-      "purpose": "Current owner configuration, reference inputs or append-only observations.",
+      "purpose": "Generated pointer from the root back to CONFIG.md.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "scripts/init_config.py",
+      "consumer_or_final_deliverable": "The owner restoring or inspecting the root",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -57,10 +57,10 @@
     {
       "artifact_id": "ignore",
       "path_pattern": ".gitignore",
-      "purpose": "Current owner configuration, reference inputs or append-only observations.",
+      "purpose": "Ignore rules that keep secrets/* and credential files out of accidental staging while leaving data/ versioned.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "scripts/init_config.py",
+      "consumer_or_final_deliverable": "git and the secrets check in scripts/verify_config.py",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -70,10 +70,10 @@
     {
       "artifact_id": "marker",
       "path_pattern": ".companion",
-      "purpose": "Current owner configuration, reference inputs or append-only observations.",
+      "purpose": "Ownership marker (single line shopping-aggregator) for companion discovery.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "scripts/init_config.py",
+      "consumer_or_final_deliverable": "fleet_guards.runtime.companion_resolver",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -83,10 +83,10 @@
     {
       "artifact_id": "credentials",
       "path_pattern": "secrets/**",
-      "purpose": "Current owner configuration, reference inputs or append-only observations.",
+      "purpose": "Per-tool credentials (secrets/<slug>.env) and the card billing address used by a separate checkout tool.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "The owner",
+      "consumer_or_final_deliverable": "MCP and REST tool setup per tools/<slug>/env.template; the external checkout tool reads billing-address.json",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -96,10 +96,10 @@
     {
       "artifact_id": "templates",
       "path_pattern": "tools/**",
-      "purpose": "Current owner configuration, reference inputs or append-only observations.",
+      "purpose": "Per-tool templates (env.template, claude.json.template) and machine-bound runner scripts named by a python-lib registry entry.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "The owner, from the registry setup steps in CONFIG.md",
+      "consumer_or_final_deliverable": "Tool installation and the python-lib runner a registry entry names",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -109,10 +109,10 @@
     {
       "artifact_id": "reference",
       "path_pattern": "reference/**",
-      "purpose": "Current owner configuration, reference inputs or append-only observations.",
+      "purpose": "Private reference tables a profile points at, such as a forwarder shipping rate table.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "The owner",
+      "consumer_or_final_deliverable": "Shopping runs that price shipping through a forwarder",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -122,10 +122,10 @@
     {
       "artifact_id": "observations",
       "path_pattern": "data/metrics/live-runs.jsonl.d/*.jsonl",
-      "purpose": "Current owner configuration, reference inputs or append-only observations.",
+      "purpose": "Append-only per-machine lanes of what runs observed about sources (SKILL.md Step 7).",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "scripts/ledger.py append live-runs",
+      "consumer_or_final_deliverable": "scripts/ledger.py check, scripts/verify_config.py and tools/refresh_priority.py",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -135,10 +135,10 @@
     {
       "artifact_id": "purchases",
       "path_pattern": "data/purchases.jsonl.d/*.jsonl",
-      "purpose": "Current owner configuration, reference inputs or append-only observations.",
+      "purpose": "Append-only per-machine lanes of every order action taken on the buyer's instruction.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "scripts/ledger.py append purchases",
+      "consumer_or_final_deliverable": "scripts/ledger.py check, scripts/verify_config.py and later runs that check reorders and subscriptions",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -148,10 +148,10 @@
     {
       "artifact_id": "placeholders",
       "path_pattern": "data/.gitkeep",
-      "purpose": "Current owner configuration, reference inputs or append-only observations.",
+      "purpose": "Keeps the required data/ directory in the companion history when it has no other file.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "scripts/init_config.py",
+      "consumer_or_final_deliverable": "git",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -161,10 +161,10 @@
     {
       "artifact_id": "unreconciled-legacy",
       "path_pattern": "data/metrics/live-runs.legacy.jsonl",
-      "purpose": "Legacy observations with no automatic runtime reader.",
+      "purpose": "Frozen pre-schema observation rows that could not be reconciled to the current schema.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "Manual reconciliation (CONFIG.md Ledgers)",
+      "consumer_or_final_deliverable": "None at runtime; the owner during reconciliation",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain only until unique observations and corrections are reconciled into the supported schema with a migration receipt. A frozen file is not automatically duplicate or permanently retained.",
@@ -174,10 +174,10 @@
     {
       "artifact_id": "activity-cache",
       "path_pattern": "data/cache/**",
-      "purpose": "Rebuildable network lookup cache.",
+      "purpose": "Rebuildable GitHub-activity and network lookup cache.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "tools/verify_matrix.py online run",
+      "consumer_or_final_deliverable": "tools/verify_matrix.py and tools/refresh_priority.py",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Entries for removed repositories and entries older than seven days are discarded during an online matrix run. An inactive cache can be removed entirely and regenerated from its declared sources.",
@@ -187,10 +187,10 @@
     {
       "artifact_id": "evaluation-evidence",
       "path_pattern": "data/evaluation/runs/**",
-      "purpose": "Run inputs, judge response and final evaluation receipt.",
+      "purpose": "Scenario-eval run inputs, transcripts, judge responses and final evaluation receipts.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "tools/scenario_eval.py through tools/evaluation_store.py",
+      "consumer_or_final_deliverable": "The owner and self-evolve acceptance decisions",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain while a run is active or its conclusion is selected evidence. Once the experiment is closed, preserve its final result and source hashes, then explicitly retire redundant transcripts and checkpoints.",
@@ -200,10 +200,10 @@
     {
       "artifact_id": "storage-receipts",
       "path_pattern": "data/retention/*.json",
-      "purpose": "Compact maintenance and reconciliation decisions.",
+      "purpose": "Compact storage lifecycle and reconciliation decisions, not a raw-output archive.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "The operator running a storage review",
+      "consumer_or_final_deliverable": "The owner and later storage reviews",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Keep current lossless/reconciliation receipts and unresolved decisions; do not use this directory as an indefinite raw-output archive.",
@@ -213,10 +213,10 @@
     {
       "artifact_id": "person-profile",
       "path_pattern": "people/*/profile.json",
-      "purpose": "Current owner configuration, reference inputs or append-only observations.",
+      "purpose": "Same as top-level profile.json, for one person's root under people/<id>/.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "The owner, through scripts/init_config.py and later hand edits",
+      "consumer_or_final_deliverable": "scripts/verify_config.py, scripts/ledger.py and every shopping run (SKILL.md)",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -226,10 +226,10 @@
     {
       "artifact_id": "person-registry",
       "path_pattern": "people/*/registry.json",
-      "purpose": "Current owner configuration, reference inputs or append-only observations.",
+      "purpose": "Same as top-level registry.json, for one person's root under people/<id>/.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "The owner, through scripts/init_config.py and later hand edits",
+      "consumer_or_final_deliverable": "scripts/verify_config.py, tools/verify_matrix.py and the source routing in SKILL.md",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -239,10 +239,10 @@
     {
       "artifact_id": "person-metadata",
       "path_pattern": "people/*/README.md",
-      "purpose": "Current owner configuration, reference inputs or append-only observations.",
+      "purpose": "Same as top-level README.md, for one person's root under people/<id>/.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "scripts/init_config.py",
+      "consumer_or_final_deliverable": "The owner restoring or inspecting the root",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -252,10 +252,10 @@
     {
       "artifact_id": "person-ignore",
       "path_pattern": "people/*/.gitignore",
-      "purpose": "Current owner configuration, reference inputs or append-only observations.",
+      "purpose": "Same as top-level .gitignore, for one person's root under people/<id>/.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "scripts/init_config.py",
+      "consumer_or_final_deliverable": "git and the secrets check in scripts/verify_config.py",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -265,10 +265,10 @@
     {
       "artifact_id": "person-marker",
       "path_pattern": "people/*/.companion",
-      "purpose": "Current owner configuration, reference inputs or append-only observations.",
+      "purpose": "Same as top-level .companion, for one person's root under people/<id>/.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "scripts/init_config.py",
+      "consumer_or_final_deliverable": "fleet_guards.runtime.companion_resolver",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -278,10 +278,10 @@
     {
       "artifact_id": "person-credentials",
       "path_pattern": "people/*/secrets/**",
-      "purpose": "Current owner configuration, reference inputs or append-only observations.",
+      "purpose": "Same as top-level secrets/**, for one person's root under people/<id>/.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "The owner",
+      "consumer_or_final_deliverable": "MCP and REST tool setup per tools/<slug>/env.template; the external checkout tool reads billing-address.json",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -291,10 +291,10 @@
     {
       "artifact_id": "person-templates",
       "path_pattern": "people/*/tools/**",
-      "purpose": "Current owner configuration, reference inputs or append-only observations.",
+      "purpose": "Same as top-level tools/**, for one person's root under people/<id>/.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "The owner, from the registry setup steps in CONFIG.md",
+      "consumer_or_final_deliverable": "Tool installation and the python-lib runner a registry entry names",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -304,10 +304,10 @@
     {
       "artifact_id": "person-reference",
       "path_pattern": "people/*/reference/**",
-      "purpose": "Current owner configuration, reference inputs or append-only observations.",
+      "purpose": "Same as top-level reference/**, for one person's root under people/<id>/.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "The owner",
+      "consumer_or_final_deliverable": "Shopping runs that price shipping through a forwarder",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -317,10 +317,10 @@
     {
       "artifact_id": "person-observations",
       "path_pattern": "people/*/data/metrics/live-runs.jsonl.d/*.jsonl",
-      "purpose": "Current owner configuration, reference inputs or append-only observations.",
+      "purpose": "Same as top-level data/metrics/live-runs.jsonl.d/*.jsonl, for one person's root under people/<id>/.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "scripts/ledger.py append live-runs",
+      "consumer_or_final_deliverable": "scripts/ledger.py check, scripts/verify_config.py and tools/refresh_priority.py",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -330,10 +330,10 @@
     {
       "artifact_id": "person-purchases",
       "path_pattern": "people/*/data/purchases.jsonl.d/*.jsonl",
-      "purpose": "Current owner configuration, reference inputs or append-only observations.",
+      "purpose": "Same as top-level data/purchases.jsonl.d/*.jsonl, for one person's root under people/<id>/.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "scripts/ledger.py append purchases",
+      "consumer_or_final_deliverable": "scripts/ledger.py check, scripts/verify_config.py and later runs that check reorders and subscriptions",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -343,10 +343,10 @@
     {
       "artifact_id": "person-placeholders",
       "path_pattern": "people/*/data/.gitkeep",
-      "purpose": "Current owner configuration, reference inputs or append-only observations.",
+      "purpose": "Same as top-level data/.gitkeep, for one person's root under people/<id>/.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "scripts/init_config.py",
+      "consumer_or_final_deliverable": "git",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -356,10 +356,10 @@
     {
       "artifact_id": "person-unreconciled-legacy",
       "path_pattern": "people/*/data/metrics/live-runs.legacy.jsonl",
-      "purpose": "Legacy observations with no automatic runtime reader.",
+      "purpose": "Same as top-level data/metrics/live-runs.legacy.jsonl, for one person's root under people/<id>/.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "Manual reconciliation (CONFIG.md Ledgers)",
+      "consumer_or_final_deliverable": "None at runtime; the owner during reconciliation",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain only until unique observations and corrections are reconciled into the supported schema with a migration receipt. A frozen file is not automatically duplicate or permanently retained.",
@@ -369,10 +369,10 @@
     {
       "artifact_id": "person-activity-cache",
       "path_pattern": "people/*/data/cache/**",
-      "purpose": "Rebuildable network lookup cache.",
+      "purpose": "Same as top-level data/cache/**, for one person's root under people/<id>/.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "tools/verify_matrix.py online run",
+      "consumer_or_final_deliverable": "tools/verify_matrix.py and tools/refresh_priority.py",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Entries for removed repositories and entries older than seven days are discarded during an online matrix run. An inactive cache can be removed entirely and regenerated from its declared sources.",
@@ -382,10 +382,10 @@
     {
       "artifact_id": "person-evaluation-evidence",
       "path_pattern": "people/*/data/evaluation/runs/**",
-      "purpose": "Run inputs, judge response and final evaluation receipt.",
+      "purpose": "Same as top-level data/evaluation/runs/**, for one person's root under people/<id>/.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "tools/scenario_eval.py through tools/evaluation_store.py",
+      "consumer_or_final_deliverable": "The owner and self-evolve acceptance decisions",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain while a run is active or its conclusion is selected evidence. Once the experiment is closed, preserve its final result and source hashes, then explicitly retire redundant transcripts and checkpoints.",
@@ -395,10 +395,10 @@
     {
       "artifact_id": "person-storage-receipts",
       "path_pattern": "people/*/data/retention/*.json",
-      "purpose": "Compact maintenance and reconciliation decisions.",
+      "purpose": "Same as top-level data/retention/*.json, for one person's root under people/<id>/.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "The operator running a storage review",
+      "consumer_or_final_deliverable": "The owner and later storage reviews",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Keep current lossless/reconciliation receipts and unresolved decisions; do not use this directory as an indefinite raw-output archive.",
@@ -408,10 +408,10 @@
     {
       "artifact_id": "people-navigation",
       "path_pattern": "people/README.md",
-      "purpose": "Generated per-person root selection instructions.",
+      "purpose": "Generated instructions for selecting a per-person root under people/.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "scripts/init_config.py",
+      "consumer_or_final_deliverable": "The owner switching between people",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -421,10 +421,10 @@
     {
       "artifact_id": "person-people-navigation",
       "path_pattern": "people/*/people/README.md",
-      "purpose": "Generated per-person root selection instructions.",
+      "purpose": "Same as top-level people/README.md, for one person's root under people/<id>/.",
       "schema": "CONFIG.md",
-      "producer": "Producer documented by CONFIG.md",
-      "consumer_or_final_deliverable": "Runtime reader or completed evaluation described by CONFIG.md",
+      "producer": "scripts/init_config.py",
+      "consumer_or_final_deliverable": "The owner switching between people",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
