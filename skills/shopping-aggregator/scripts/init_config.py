@@ -71,7 +71,7 @@ does not define.
 
 - `profile.json`: who is buying (market, ship-to ZIP and state, memberships, purchase defaults).
 - `registry.json`: which optional sources this root has set up.
-- `data/`: run DATA (observation ledger, purchases ledger, evaluation runs, a rebuildable cache), all versioned.
+- `data/`: run DATA (observation ledger, purchases ledger, a rebuildable cache), all versioned.
 - `people/<id>/`: another person's complete root with this same layout.
 - `tools/`, `secrets/`: per-tool templates and ignored credentials.
 

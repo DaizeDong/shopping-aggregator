@@ -2,8 +2,8 @@
   "_comment": [
     "TOOL: public code and generic documentation.",
     "FIXTURE: synthetic examples generated only by tools/make_fixtures.py.",
-    "DATA: all real transcripts, judge prompts, responses, results and observations live in the versioned PRIVATE companion, never in the public tool tree.",
-    "The shared resolver discovers storage; evaluation_store.py runs no runtime PRIVATE proof. Before reads and atomic writes it checks only paths: a separate versioned companion outside the tool tree, containment in the data directory, no Git metadata, nested repository or filesystem alias. Commit-time guards keep the companion out of public remotes.",
+    "DATA: all real observations, purchases and caches live in the versioned PRIVATE companion, never in the public tool tree.",
+    "The shared resolver discovers storage; data_store.py runs no runtime PRIVATE proof. Before reads and atomic writes it checks only paths: a separate versioned companion outside the tool tree, containment in the data directory, no Git metadata, nested repository or filesystem alias. Commit-time guards keep the companion out of public remotes.",
     "CONFIG.md defines a config root: profile.json, registry.json, data/ and people/<id>/. Real roots live only in the PRIVATE companion. The data entries under skills/shopping-aggregator/config/ sit beside their generated examples, which is where a copied real file would land; data_sealed lists the config-root names that must never appear at this repository's root."
   ],
   "data": [
@@ -15,21 +15,17 @@
     "skills/shopping-aggregator/config/purchases.jsonl",
     "skills/shopping-aggregator/config/purchases.jsonl.d/",
     "skills/shopping-aggregator/config/forwarder-table.json",
-    "cache/",
-    "evaluation/",
-    "skills/shopping-aggregator/evaluation/"
+    "cache/"
   ],
   "fixture": [
-    "skills/shopping-aggregator/reference/scenario-eval/scenarios.jsonl",
-    "skills/shopping-aggregator/reference/scenario-eval/evaluation-fixture.json",
-    "skills/shopping-aggregator/reference/scenario-eval/flight-quote-fixture.json",
     "skills/shopping-aggregator/metrics/live-runs.jsonl.example",
     "skills/shopping-aggregator/config/profile.json.example",
     "skills/shopping-aggregator/config/forwarder-table.json.example",
     "skills/shopping-aggregator/config/registry.json.example",
-    "skills/shopping-aggregator/config/purchases.jsonl.example"
+    "skills/shopping-aggregator/config/purchases.jsonl.example",
+    "skills/shopping-aggregator/scripts/flight-quote-fixture.json"
   ],
-  "_data_home": "A config root (CONFIG.md) in the verified PRIVATE companion, resolved by the fleet_guards companion resolver or selected with SHOPPING_AGGREGATOR_CONFIG / --config-dir; run DATA goes to <root>/data: metrics/live-runs.jsonl.d/ and purchases.jsonl.d/ (one <CLAUDE_MACHINE_ID>.jsonl lane per machine, for example node-a.jsonl), evaluation/runs/<run-id>/ and cache/",
+  "_data_home": "A config root (CONFIG.md) in the verified PRIVATE companion, resolved by the fleet_guards companion resolver or selected with SHOPPING_AGGREGATOR_CONFIG / --config-dir; run DATA goes to <root>/data: metrics/live-runs.jsonl.d/ and purchases.jsonl.d/ (one <CLAUDE_MACHINE_ID>.jsonl lane per machine, for example node-a.jsonl) and cache/",
   "data_sealed": [
     "profile.json",
     "registry.json",
@@ -37,13 +33,6 @@
     "data/",
     "reference/",
     "secrets/",
-    "row.json",
-    "skills/shopping-aggregator/reference/scenario-eval/.judge-prompt.us-single-sku-01.txt",
-    "skills/shopping-aggregator/reference/scenario-eval/.judge-prompt.us-multi-channel-02.txt",
-    "skills/shopping-aggregator/reference/scenario-eval/.judge-prompt.cn-taobao-03.txt",
-    "skills/shopping-aggregator/reference/scenario-eval/.judge-prompt.cross-border-tariff-04.txt",
-    "skills/shopping-aggregator/reference/scenario-eval/.judge-prompt.wait-for-drop-05.txt",
-    "skills/shopping-aggregator/reference/scenario-eval/.judge-prompt.coupon-stack-06.txt",
-    "skills/shopping-aggregator/reference/scenario-eval/.judge-prompt.honey-trust-07.txt"
+    "row.json"
   ]
 }

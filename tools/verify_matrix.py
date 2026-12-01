@@ -1003,13 +1003,13 @@ def run_checks():
 
 def _cache_path(name):
     """Resolve a cache destination in the companion data directory (path checks only, no fallback)."""
-    from evaluation_store import prepare_store
+    from data_store import prepare_store
     return prepare_store().output_path(Path("cache") / name)
 
 
 def _write_cache(name, cache):
     """Recheck storage and atomically publish observations; write failures block the gate."""
-    from evaluation_store import prepare_store
+    from data_store import prepare_store
     with prepare_store().atomic_writer(Path("cache") / name) as stream:
         json.dump(cache, stream, ensure_ascii=False, indent=2, sort_keys=True)
         stream.write("\n")

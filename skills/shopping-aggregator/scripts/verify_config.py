@@ -27,7 +27,7 @@ from config_schema import (forwarder_table_problems, live_run_problems, load_str
                            loads_strict, profile_id_of, profile_problems, purchase_problems,
                            rate_table_ok)
 from config_selection import selection_checks  # noqa: E402
-from evaluation_store import StorageError, companion_repository  # noqa: E402
+from data_store import StorageError, companion_repository  # noqa: E402
 
 PASS, FAIL = "PASS", "FAIL"
 LOAD_ERRORS = (OSError, ValueError, RecursionError)
@@ -35,7 +35,7 @@ LOAD_ERRORS = (OSError, ValueError, RecursionError)
 # companion's history, so one ignore rule that matches any of these silently drops that writer's output.
 DATA_PROBES = ("data/metrics/live-runs.jsonl.d/node-a.jsonl", "data/metrics/live-runs.legacy.jsonl",
                "data/purchases.jsonl.d/node-a.jsonl",
-               "data/evaluation/runs/probe/result.json", "data/cache/gh-api-cache.json")
+               "data/cache/gh-api-cache.json")
 
 
 def load_problem(exc):

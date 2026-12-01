@@ -22,8 +22,3 @@ verdicts. A fresh prompt alone does not prove a different model or provider.
 Treat independence as unestablished unless the effective execution policy and
 backend records prove it. If the interface is unavailable, report that review
 as not run and keep the gap in the final report.
-
-For rubric-based transcript grading, use `tools/scenario_eval.py` and read
-`reference/scenario-eval/judge-protocol.md`. That explicit evaluation path
-verifies private storage before reading transcripts and distinguishes an
-unavailable judge from a completed failing grade.

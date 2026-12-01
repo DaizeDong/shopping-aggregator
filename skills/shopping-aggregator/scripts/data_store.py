@@ -95,20 +95,9 @@ class PrivateStore:
                 raise StorageError("Runtime paths cannot enter a nested repository")
         return path
 
-    def transcript(self, requested):
-        path = self._validate(requested)
-        if not path.is_file():
-            raise StorageError("Transcript must be a file within the companion data directory")
-        return path
-
     def output_path(self, relative):
         """A checked destination below the data directory."""
         return self._validate(self.base / relative)
-
-    def new_run(self):
-        path = self.output_path(Path("evaluation") / "runs" / uuid.uuid4().hex)
-        path.mkdir(parents=True, exist_ok=False)
-        return path
 
     @contextmanager
     def atomic_writer(self, relative, *, binary=False):

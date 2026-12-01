@@ -20,7 +20,7 @@ Reading degrades; writing fails closed. A row is validated against scripts/confi
 anything is opened, and the writer refuses even what the checker only warns about. A purchase row
 must name the selected root's profile_id itself: the writer never fills it in, because a default
 would file one person's order under whichever root happened to be selected. Writes go through
-scripts/evaluation_store.py, which keeps the destination inside the root's data/ in a separate
+scripts/data_store.py, which keeps the destination inside the root's data/ in a separate
 versioned companion outside this repository (path checks only, no runtime visibility proof) and
 replaces the file atomically, under a lock kept in that repository's git directory, so concurrent
 appends cannot drop each other's rows. Rows are read and written as UTF-8 whatever the console's
@@ -46,7 +46,7 @@ REPO = Path(__file__).resolve().parents[3]
 from config_schema import (live_run_problems, load_strict_json, loads_strict,  # noqa: E402
                            profile_id_of, profile_problems, purchase_problems)
 from config_selection import environment_problem, selection_checks  # noqa: E402
-from evaluation_store import StorageError, prepare_store  # noqa: E402
+from data_store import StorageError, prepare_store  # noqa: E402
 
 LEDGERS = {
     "live-runs": (Path("metrics") / "live-runs.jsonl.d", live_run_problems),

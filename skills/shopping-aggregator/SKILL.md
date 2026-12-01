@@ -188,7 +188,7 @@ history evidence or an explicit low-confidence label.
 
 ## Quality guardrails
 
-Keep these IDs stable; the rubric and evidence schema cite them.
+Keep these IDs stable; the evidence schema and report template cite them.
 
 - **#1 Snapshot timestamp:** every entry has `[fetched YYYY-MM-DD HH:MM TZ]`;
   an undated entry is unverified. State the report snapshot time.
@@ -267,9 +267,6 @@ reason in the report and private record; explanatory `detail` does not replace i
 
 Public code/docs contain general rules and generated synthetic examples only.
 Do not copy a real order, route, transcript, quote, prompt or verdict into them.
-For transcript evaluation read
-[judge protocol](reference/scenario-eval/judge-protocol.md). The default plan is
-`not_run`; `--judge` is an explicit model submission with strict private preflight.
 
 ## Progressive loading and maintenance
 

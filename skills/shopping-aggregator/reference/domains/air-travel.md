@@ -62,7 +62,7 @@ totals. Do not call it the lowest total or equivalent to another fare.
 cost terms are `fare`, `tax`, `checked_bags`, `cabin_bags`, `seat_selection`, `payment_fx`, with
 `fare_brand` and `refund_terms` as text. Sources carry `source_url`, `fetched_at`,
 `variant_key`, `evidence_grade`, `selected`, and `transport_id`. The generated
-`reference/scenario-eval/flight-quote-fixture.json` illustrates the shape only.
+`scripts/flight-quote-fixture.json` illustrates the shape only.
 Included or unneeded baggage requires a verified zero cost, not an omitted term.
 
 Run `python scripts/flight_cost.py <private-quote-path>` from the repository root.

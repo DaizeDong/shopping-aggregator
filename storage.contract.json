@@ -185,19 +185,6 @@
       }
     },
     {
-      "artifact_id": "evaluation-evidence",
-      "path_pattern": "data/evaluation/runs/**",
-      "purpose": "Scenario-eval run inputs, transcripts, judge responses and final evaluation receipts.",
-      "schema": "CONFIG.md",
-      "producer": "tools/scenario_eval.py through skills/shopping-aggregator/scripts/evaluation_store.py",
-      "consumer_or_final_deliverable": "The owner and self-evolve acceptance decisions",
-      "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
-      "retention_rule": {
-        "rule": "Retain while a run is active or its conclusion is selected evidence. Once the experiment is closed, preserve its final result and source hashes, then explicitly retire redundant transcripts and checkpoints.",
-        "class": "core"
-      }
-    },
-    {
       "artifact_id": "storage-receipts",
       "path_pattern": "data/retention/*.json",
       "purpose": "Compact storage lifecycle and reconciliation decisions, not a raw-output archive.",
@@ -380,19 +367,6 @@
       }
     },
     {
-      "artifact_id": "person-evaluation-evidence",
-      "path_pattern": "people/*/data/evaluation/runs/**",
-      "purpose": "Same as top-level data/evaluation/runs/**, for one person's root under people/<id>/.",
-      "schema": "CONFIG.md",
-      "producer": "tools/scenario_eval.py through skills/shopping-aggregator/scripts/evaluation_store.py",
-      "consumer_or_final_deliverable": "The owner and self-evolve acceptance decisions",
-      "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
-      "retention_rule": {
-        "rule": "Retain while a run is active or its conclusion is selected evidence. Once the experiment is closed, preserve its final result and source hashes, then explicitly retire redundant transcripts and checkpoints.",
-        "class": "core"
-      }
-    },
-    {
       "artifact_id": "person-storage-receipts",
       "path_pattern": "people/*/data/retention/*.json",
       "purpose": "Same as top-level data/retention/*.json, for one person's root under people/<id>/.",
@@ -435,7 +409,7 @@
       "artifact_id": "atomic-write-staging",
       "path_pattern": "data/.write-staging/*.tmp",
       "purpose": "One exclusive temporary for the generic atomic DATA writer.",
-      "schema": "skills/shopping-aggregator/scripts/evaluation_store.py",
+      "schema": "skills/shopping-aggregator/scripts/data_store.py",
       "producer": "PrivateStore.atomic_writer",
       "consumer_or_final_deliverable": "The independently admitted final artifact in this same PRIVATE worktree.",
       "rebuild_or_restore": "Keep interrupted writes until recovery review; a completed replacement removes its own temporary.",
@@ -450,7 +424,7 @@
       "artifact_id": "person-atomic-write-staging",
       "path_pattern": "people/*/data/.write-staging/*.tmp",
       "purpose": "One exclusive temporary for the generic atomic DATA writer.",
-      "schema": "skills/shopping-aggregator/scripts/evaluation_store.py",
+      "schema": "skills/shopping-aggregator/scripts/data_store.py",
       "producer": "PrivateStore.atomic_writer",
       "consumer_or_final_deliverable": "The independently admitted final artifact in this same PRIVATE worktree.",
       "rebuild_or_restore": "Keep interrupted writes until recovery review; a completed replacement removes its own temporary.",

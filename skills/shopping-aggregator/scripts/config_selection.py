@@ -52,7 +52,7 @@ def selection_checks(root, how, resolve_data_dir, environ=None):
     if data_override is not None and data_override.strip():
         checks.append(("%s is the selected root's data/" % DATA_DIR,
                        same_path(data_override, Path(root) / "data"),
-                       "unset it or set it to <root>/data; evaluation runs, the cache, refresh_priority "
+                       "unset it or set it to <root>/data; the cache, refresh_priority "
                        "and verify_matrix follow it"))
     if how == "explicit CLI path":
         value = environ.get(CONFIG)
