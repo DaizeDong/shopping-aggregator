@@ -65,6 +65,6 @@ partial coverage; OSS won't fix this.
 - User needs deep historical backfill (Keepa wins).
 - User wants polish + UX (Camelcamelcamel + Capital One Shopping wins).
 
-**Install guidance:** `../volatile/pricing-install.md` → oss-self-host section + per-tool docs.
+**Install guidance:** each tool's `## Install` in its [tool doc](../tools/index.md) and the [install guide](../install-guide.md); confirm current cost and steps on the official site first.
 
 ## Last verified: 2026-06

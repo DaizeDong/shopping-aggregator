@@ -35,8 +35,8 @@ and shards must read these, not restate numbers inline.
 - `schema_version` integer `1`, mirrors `reference/tools/registry.json`'s `schema_version`.
   If this README and a data file disagree, **this README is authoritative** (same role
   registry.json holds in the THREEWAY check).
-- `last_verified: "YYYY-MM"`, file-level freshness, same convention as
-  `reference/volatile/pricing-install.md` and the FRESH check.
+- `last_verified: "YYYY-MM"`, file-level freshness, same convention as the tool docs and the
+  FRESH check.
 - `review_cadence_days`, positive integer, **required**. How fast THIS table's facts rot, declared
   per file because one global TTL is wrong in both directions: statutory sales-tax rates move about
   once a year, while the 2026 US tariff regime moved three times in eight months. Current values:
@@ -90,6 +90,5 @@ memory. Mark such rows `evidence_grade: "E1"` and keep `verified_date` tight.
 
 ## Relationship to other files
 
-- `volatile/pricing-install.md`, human-readable prose; this dir is machine-readable durable facts.
 - `tools/registry.json`, tool inventory; this dir is non-tool facts.
 - `evidence-schema.md`, per-run live evidence units; this dir is month-level durable facts.

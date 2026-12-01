@@ -153,6 +153,6 @@ prices as corroboration. Two listings from the same nickname are one data point,
 platform hides its pagination (as above), finding the real pager is part of the job, not an optional
 extra, and `numFound` belongs in the report so the reader can see coverage as a fraction.
 
-**Install guidance:** `../volatile/pricing-install.md` → auction-resale section.
+**Install guidance:** each tool's `## Install` in its [tool doc](../tools/index.md) and the [install guide](../install-guide.md); confirm current cost and steps on the official site first.
 
 ## Last verified: 2026-07

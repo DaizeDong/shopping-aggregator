@@ -12,14 +12,13 @@ remain in the market-intel guide linked below.
 >
 > Read it first for shared mechanics, then use the shopping-specific instructions below.
 
-## The three levels, where to look
+## Where to Look
 
-Same scheme as market-intel:
+Same scheme as market-intel, without its per-domain price file: costs are verified on the official site at use.
 
 | level | file | holds |
 |---|---|---|
 | **L0 overview** (this file + market-intel's install-guide) | mechanics inherited + shopping-specific deltas below | how to install anything in general (market-intel's) + the shopping-specific tool kinds (here) |
-| **L1 per-domain** | `reference/volatile/pricing-install.md` + each `domains/<domain>.md` "Install guidance" line | exact install command + price per shopping source |
 | **L2 per-tool** | `reference/tools/<slug>.md` → `## Install` | install + auth + usage + gotchas for one specific tool. Find the slug in `reference/tools/index.md`. |
 | **L3 ops state (recommended)** | your config root in a private companion repo ([config](config.md)): `registry.json` and `profile.json` | which tools *you* installed, *your* memberships and store credit, which retailers the agent may check out at |
 

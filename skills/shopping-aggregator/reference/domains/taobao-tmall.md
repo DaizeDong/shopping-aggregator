@@ -48,6 +48,6 @@
 美国用户买中国电商：见 SKILL.md "cross-border" 提醒。慢慢买只查国内电商，Keepa 只查 Amazon,
 **没有自动的"美亚 vs 国内代购价"比价工具**。手动两边查后加上代购加价/运费/关税。
 
-**Install guidance:** `../volatile/pricing-install.md` → taobao-tmall 段。
+**Install guidance:** each tool's `## Install` in its [tool doc](../tools/index.md) and the [install guide](../install-guide.md); confirm current cost and steps on the official site first.
 
 ## Last verified: 2026-06

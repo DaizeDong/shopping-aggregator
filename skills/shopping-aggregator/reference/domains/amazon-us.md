@@ -74,6 +74,6 @@ If the product is obviously not on Amazon (private-label DTC, brand-direct only,
 eBay), drop amazon-us from fan-out early to save budget. Confirm with a quick BigGo or Google
 Shopping check before pruning.
 
-**Install guidance:** `../volatile/pricing-install.md` → amazon-us section.
+**Install guidance:** each tool's `## Install` in its [tool doc](../tools/index.md) and the [install guide](../install-guide.md); confirm current cost and steps on the official site first.
 
 ## Last verified: 2026-06

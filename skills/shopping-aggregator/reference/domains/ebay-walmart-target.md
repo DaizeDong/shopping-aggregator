@@ -65,6 +65,6 @@ giving the user "click this and save $X via referrer," verify the user wasn't al
 for the same price (extension claims a discount that was already public). See
 `domains/browser-extensions.md` for the Honey 2026 trust crisis.
 
-**Install guidance:** `../volatile/pricing-install.md` → ebay-walmart-target section.
+**Install guidance:** each tool's `## Install` in its [tool doc](../tools/index.md) and the [install guide](../install-guide.md); confirm current cost and steps on the official site first.
 
 ## Last verified: 2026-06

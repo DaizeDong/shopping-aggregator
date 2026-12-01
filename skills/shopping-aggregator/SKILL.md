@@ -96,9 +96,8 @@ Prefer the free ④ browser route when it can answer the question. Paid APIs ear
 their cost for needed history, scale or access. The ①②③④ route legend is in the
 source index. Read [tool index](reference/tools/index.md), then only the selected
 `reference/tools/<slug>.md`. Read
-[installation guidance](reference/install-guide.md) and
-[current pricing/install details](reference/volatile/pricing-install.md) only
-when setup is necessary; verify current official instructions and cost first.
+[installation guidance](reference/install-guide.md) only when setup is necessary;
+verify current official instructions and cost first.
 
 A missing source does not stop all research: use an available alternative and
 state the gap. When the buyer names a tool its doc marks `⚠ Avoid` (Honey, for

@@ -531,7 +531,6 @@ def run_checks():
 
     extra_paths = [REPORT_TEMPLATE, os.path.join(REF, "sources-index.md"),
                    os.path.join(REF, "install-guide.md"),
-                   os.path.join(REF, "volatile", "pricing-install.md"),
                    os.path.join(REF, "channel-classes.md")]
     extra_text = "\n".join(read(p) for p in extra_paths if os.path.exists(p))
     all_text = ("\n".join(shard_text.values()) + "\n" + "\n".join(tool_docs_text.values())

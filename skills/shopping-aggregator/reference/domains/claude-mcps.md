@@ -64,6 +64,6 @@ subscription target.
 abandonment**, verify the repo's last-commit date in the tool doc's `Last verified` line before
 recommending an install. Refresh-protocol re-checks these monthly.
 
-**Install guidance:** `../volatile/pricing-install.md` → claude-mcps section + per-tool docs.
+**Install guidance:** each tool's `## Install` in its [tool doc](../tools/index.md) and the [install guide](../install-guide.md); confirm current cost and steps on the official site first.
 
 ## Last verified: 2026-06

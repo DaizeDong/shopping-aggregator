@@ -56,6 +56,6 @@ Temu（PDD 出海）和 SHEIN（希音）是**美国买家**直接遇到的低�
 
 **Default pick（Temu/SHEIN）：playwright ④ 读 US 站实时结算价（剔新人券）+ 按 US 本土零售比价**；SKU 标中国直邮才转 [`cross-border.md`](./cross-border.md)。退货窗口/真伪写进报告 risks 段。
 
-**Install guidance:** `../volatile/pricing-install.md` → jd-pdd 段。
+**Install guidance:** each tool's `## Install` in its [tool doc](../tools/index.md) and the [install guide](../install-guide.md); confirm current cost and steps on the official site first.
 
 ## Last verified: 2026-06
