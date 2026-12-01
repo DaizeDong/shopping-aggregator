@@ -34,7 +34,7 @@ Rental cars, rail, cruises and package tours need a separate workflow.
 
 Capture these fields before delegating; resolve material ambiguities with the user.
 
-Start from the buyer's config root ([CONFIG.md](../../CONFIG.md)). Run `python scripts/verify_config.py`; it prints the root it selected. When buying for someone else, select their root (usually `<companion>/people/<id>/`) and keep it selected for the whole run: environment variables do not carry from one tool call to the next, so pass the same `--config-dir <root>` to every `scripts/` command and put `SHOPPING_AGGREGATOR_CONFIG=<root>` on the command line of every `tools/` command (`$env:SHOPPING_AGGREGATOR_CONFIG='<root>'; python ...` in PowerShell; quote Windows paths or use forward slashes). If its `profile.json conforms` check passes, read `<root>/profile.json` and prefill Region from `market` and `ship_to`, Existing access from `memberships`, `not_held`, `store_credit`, `accounts` and `home_stores`, the run defaults from `purchase_defaults`, `risk` and `travel`, the platforms to leave alone from `off_limits`, and category tastes from `preferences`; ask only for what it leaves open, and report any other failing doctor check. An instruction in the conversation overrides the profile for this run without editing it. If no root resolves or the profile check fails, ask for every field below. Change a profile only when its owner states a new fact (CONFIG.md, Changing a profile), never by inference. Before editing `profile.json` (or anything else hand-maintained in the root), run `git -C <companion> pull --rebase` so an edit made on the other machine is not overwritten, and commit and push right after. Name the `profile_id` in the report header.
+Start from the buyer's config root ([config](reference/config.md)). Run `python scripts/verify_config.py`; it prints the root it selected. When buying for someone else, select their root (usually `<companion>/people/<id>/`) and keep it selected for the whole run: environment variables do not carry from one tool call to the next, so pass the same `--config-dir <root>` to every `scripts/` command and put `SHOPPING_AGGREGATOR_CONFIG=<root>` on the command line of every `tools/` command (`$env:SHOPPING_AGGREGATOR_CONFIG='<root>'; python ...` in PowerShell; quote Windows paths or use forward slashes). If its `profile.json conforms` check passes, read `<root>/profile.json` and prefill Region from `market` and `ship_to`, Existing access from `memberships`, `not_held`, `store_credit`, `accounts` and `home_stores`, the run defaults from `purchase_defaults`, `risk` and `travel`, the platforms to leave alone from `off_limits`, and category tastes from `preferences`; ask only for what it leaves open, and report any other failing doctor check. An instruction in the conversation overrides the profile for this run without editing it. If no root resolves or the profile check fails, ask for every field below. Change a profile only when its owner states a new fact (config reference, Changing a profile), never by inference. Before editing `profile.json` (or anything else hand-maintained in the root), run `git -C <companion> pull --rebase` so an edit made on the other machine is not overwritten, and commit and push right after. Name the `profile_id` in the report header.
 
 | Field | Required detail |
 |---|---|
@@ -161,7 +161,7 @@ Read [sales tax](reference/data/us-sales-tax.json),
 [cross-border duty](reference/data/cross-border-duty.json) as relevant; the tax
 row is the profile's `ship_to.state` unless the buyer names another destination. When the profile
 names a forwarder for the route, price its leg from that forwarder's private rate table
-(`forwarders[].rate_table`, CONFIG.md); `duty_inclusive: true` means no duty line on top. Confirm
+(`forwarders[].rate_table`, [config](reference/config.md)); `duty_inclusive: true` means no duty line on top. Confirm
 current legal treatment and selected checkout charges; do not infer duty-free
 status from a remembered threshold. Missing region or HTS treatment remains an
 explicit uncertainty. Follow [FX sourcing](reference/data/fx-source-of-record.md)
@@ -272,9 +272,9 @@ Do not copy a real order, route, transcript, quote, prompt or verdict into them.
 
 ## Progressive loading and maintenance
 
-Load the source index first, then selected domain/tool shards. Read CONFIG.md
-for configuration and retention changes; each person uses the same per-kind rules
-from [CONFIG.md](../../CONFIG.md). Step 1 needs just the doctor and the profile. Load channel
+Load the source index first, then selected domain/tool shards. Read [config](reference/config.md)
+for configuration, ledger and retention changes; each person's root follows the
+same rules. Step 1 needs just the doctor and the profile. Load channel
 classes for coverage, reliability for retrieval trouble, login guidance for S2,
 the evidence schema for worker results, and only applicable cost tables. Load
 purchase execution only when the buyer has instructed a purchase. Never

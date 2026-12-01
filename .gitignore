@@ -35,7 +35,7 @@ __pycache__/
 *.pyc
 
 # DATA class (see .dataclass.json): real-run output and real config. It lives in a config root in the
-# PRIVATE companion (CONFIG.md; found by the fleet_guards companion resolver or selected with
+# PRIVATE companion (skills/shopping-aggregator/reference/config.md; found by the fleet_guards companion resolver or selected with
 # SHOPPING_AGGREGATOR_CONFIG) and is PHYSICALLY ABSENT from this repo. The repo ships only generated
 # `.example` schemas, so a fresh clone is a usable, uninitialized tool with nothing real inside it.
 #
@@ -48,7 +48,7 @@ skills/shopping-aggregator/metrics/gh-api-cache.json
 skills/shopping-aggregator/metrics/live-runs.jsonl.d/
 !skills/shopping-aggregator/metrics/*.example
 
-# A config root's files, if one were ever created or copied in here. CONFIG.md, Storage.
+# A config root's files, if one were ever created or copied in here (config reference, Storage).
 /profile.json
 /registry.json
 /people/

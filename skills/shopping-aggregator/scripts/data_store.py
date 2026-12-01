@@ -123,7 +123,7 @@ class PrivateStore:
 
 
 def prepare_store(base=None):
-    """Check storage before opening any private transcript or creating output.
+    """Check storage before creating output.
 
     `base` is an explicitly selected data directory (scripts/ledger.py passes <config root>/data for
     the root the buyer selected). It gets exactly the same checks as a discovered one; omitting it

@@ -162,7 +162,7 @@ def selected_root(config_dir, require=True):
 def checked_data_dir(root, how, runtime):
     data_dir = root / "data"
     if not data_dir.is_dir():
-        raise StorageError("The selected root has no data/ directory; it is not a config root (CONFIG.md)")
+        raise StorageError("The selected root has no data/ directory; it is not a config root (reference/config.md)")
     for name, ok, detail in selection_checks(root, how, runtime.resolver.resolve_data_dir):
         if not ok:
             raise StorageError("%s: %s" % (name, detail))
@@ -281,7 +281,7 @@ def check_lane(name, path, validate, profile_id):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Append to or check the run ledgers (CONFIG.md).")
+    ap = argparse.ArgumentParser(description="Append to or check the run ledgers (reference/config.md).")
     sub = ap.add_subparsers(dest="command", required=True)
     add = sub.add_parser("append")
     add.add_argument("ledger", choices=sorted(LEDGERS))

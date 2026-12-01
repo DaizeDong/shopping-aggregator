@@ -1,6 +1,6 @@
 """Schemas for a config root: profile.json, forwarder tables and the run ledgers.
 
-CONFIG.md documents these fields for people; this module enforces them. The doctor
+reference/config.md documents these fields for people; this module enforces them. The doctor
 (scripts/verify_config.py), the ledger writer (scripts/ledger.py), verify_matrix and the tests all
 call the same functions, so there is one definition of a valid config instead of one per caller.
 

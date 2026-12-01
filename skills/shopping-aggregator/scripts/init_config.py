@@ -4,7 +4,7 @@
 A config root is one person's settings plus their run data. The default root is the private
 companion found by the fleet_guards resolver; another person gets their own root, by convention
 <companion>/people/<id>/, selected with --out here and with SHOPPING_AGGREGATOR_CONFIG or
---config-dir everywhere else. CONFIG.md is the contract for every file written here.
+--config-dir everywhere else. reference/config.md is the contract for every file written here.
 
 Explicit --out and CONFIG selections take precedence. Without one, reuse an existing
 companion; when none exists, stop with instructions to create one (no home default). Existing files are
@@ -66,7 +66,7 @@ ROOT_README = """\
 # shopping-aggregator config root
 
 One person's shopping-aggregator settings and run data. The layout, every field and every rule
-is defined by CONFIG.md in the public shopping-aggregator repository; do not add files that it
+is defined by skills/shopping-aggregator/reference/config.md in the public shopping-aggregator repository; do not add files that it
 does not define.
 
 - `profile.json`: who is buying (market, ship-to ZIP and state, memberships, purchase defaults).
@@ -75,7 +75,7 @@ does not define.
 - `people/<id>/`: another person's complete root with this same layout.
 - `tools/`, `secrets/`: per-tool templates and ignored credentials.
 
-Check it with `python scripts/verify_config.py --config-dir <this directory>` from the tool repo.
+Check it with `python skills/shopping-aggregator/scripts/verify_config.py --config-dir <this directory>` from the tool repo.
 """
 
 PEOPLE_README = """\
@@ -181,7 +181,7 @@ def validate_destinations(root, paths, runtime):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Stamp a shopping-aggregator config root (CONFIG.md).")
+    ap = argparse.ArgumentParser(description="Stamp a shopping-aggregator config root (reference/config.md).")
     ap.add_argument("--skill", default=None)
     ap.add_argument("--out", default=None)
     ap.add_argument("--force", action="store_true")
@@ -220,7 +220,7 @@ def main():
 
     print("\nNext:")
     print("  1) Make the root a git repository whose only remotes are PRIVATE, before adding real values")
-    print("     (CONFIG.md, First-time setup).")
+    print("     (reference/config.md, First-time setup).")
     print("  2) Fill profile.json: profile_id, label, market, ship_to, purchase_defaults.subscriptions.")
     shown = Path(out).as_posix()
     print("  3) Only for a root the resolver does not find by itself, select it in each shell:")

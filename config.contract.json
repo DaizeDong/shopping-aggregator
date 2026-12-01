@@ -4,11 +4,11 @@
   "configuration": "settings",
   "rationale": "Native settings govern supported runtime behavior; storage initialization and live capability acceptance are separate checks.",
   "documentation": [
-    "CONFIG.md"
+    "skills/shopping-aggregator/reference/config.md"
   ],
   "settings": {
-    "schema_document": "CONFIG.md",
-    "discovery_document": "CONFIG.md",
+    "schema_document": "skills/shopping-aggregator/reference/config.md",
+    "discovery_document": "skills/shopping-aggregator/reference/config.md",
     "environment": "SHOPPING_AGGREGATOR_CONFIG",
     "aliases": [
       "SHOPPING_AGGREGATOR_DATA_DIR"

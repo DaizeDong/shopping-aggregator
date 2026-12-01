@@ -5,7 +5,7 @@ Uses the emitted consumer identity and the fleet_guards resolver, regardless of 
 Explicit --config-dir and SHOPPING_AGGREGATOR_CONFIG selections take precedence and
 never fall through. Prints exactly one "resolved via <how> -> <path>" line for the selected root.
 
-Exit 0: the root conforms to CONFIG.md (layout, registry, a filled profile, valid tables and
+Exit 0: the root conforms to reference/config.md (layout, registry, a filled profile, valid tables and
 ledgers, overrides that agree with the selection). Exit 1: a check failed, including a profile
 nobody has filled yet. Exit 2: usage error. Conformance is not proof that any retailer, session
 or MCP works; those need their own exercise.
@@ -161,14 +161,14 @@ def doctor(cfg, skill, check):
     allowed = {".git", ".companion", "README.md", ".gitignore", "profile.json", "registry.json",
                "data", "tools", "secrets", "reference", "people"}
     unexpected = sorted(set(os.listdir(cfg)) - allowed)
-    check("root has only CONFIG.md layout entries", not unexpected,
+    check("root has only reference/config.md layout entries", not unexpected,
           "%d undeclared root entries" % len(unexpected) if unexpected else "")
     for name in ("README.md", ".gitignore"):
         check(name + " present", os.path.isfile(os.path.join(cfg, name)))
     for name in ("data", "tools", "secrets"):
         check(name + "/ dir present", os.path.isdir(os.path.join(cfg, name)))
     # A profile names where a person lives and what they pay for. The root has to be in a versioned
-    # companion repository of its own, outside this public tool tree (CONFIG.md, Storage). This is
+    # companion repository of its own, outside this public tool tree (reference/config.md, Storage). This is
     # a path check; remote visibility is enforced at commit time, not here.
     try:
         companion_repository(cfg)
@@ -247,7 +247,7 @@ def report(results):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Validate a shopping-aggregator config root (CONFIG.md).")
+    ap = argparse.ArgumentParser(description="Validate a shopping-aggregator config root (reference/config.md).")
     ap.add_argument("--skill", default=None)
     ap.add_argument("--config-dir", default=None)
     ap.add_argument("--all", action="store_true", help="also validate every people/<id>/ root")
@@ -300,9 +300,9 @@ def main():
                            "; ".join(shared) + " share one profile_id")])
     print("-" * 60)
     if failed:
-        print("NOT READY: %d check(s) failed. Fix the above; CONFIG.md defines every field." % failed)
+        print("NOT READY: %d check(s) failed. Fix the above; reference/config.md defines every field." % failed)
         return 1
-    print("CONFIG CONFORMS: %s matches CONFIG.md." % cfg)
+    print("CONFIG CONFORMS: %s matches reference/config.md." % cfg)
     print('READY: local configuration and required resources verified; live services not checked.')
     print("Sessions, MCP servers and retailers still need their own functional checks.")
     return 0

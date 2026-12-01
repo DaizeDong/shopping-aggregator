@@ -344,7 +344,7 @@ def run_checks():
     from delivery_check import delivery_errors
     for error in delivery_errors(ROOT):
         block("DELIVERY", error)
-    # ---- CONFIGROOT: no real config root is tracked anywhere in this public tree (CONFIG.md) ----
+    # ---- CONFIGROOT: no real config root is tracked anywhere in this public tree (reference/config.md) ----
     # .dataclass.json seals the config-root names at the top level only, and data_boundary's run
     # shapes do not know a profile or a purchases ledger, so a root copied one level down would pass
     # both. A tracked file with a config root's own name is refused wherever it sits; the published
