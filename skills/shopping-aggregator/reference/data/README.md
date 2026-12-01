@@ -5,7 +5,7 @@ hard-coding (sales tax, cross-border duty / de-minimis, FX source-of-record, shi
 baselines). Each `*.json` here is the **single source of truth** for its facts; SKILL.md
 and shards must read these, not restate numbers inline.
 
-> Iron law (CONSTITUTION III.2): every `$` / rate / threshold / quota MUST carry a
+> Iron law ([refresh protocol](../refresh-protocol.md#matrix-invariants)): every `$` / rate / threshold / quota MUST carry a
 > `source_url` (authoritative http(s) page, a statute / gov / official policy page, **not**
 > a SERP or memory) + a `verified_date`. Never from memory.
 

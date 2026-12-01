@@ -74,7 +74,7 @@ deadstock comp with a beat-up one.
 ## Trust & evidence note
 
 Realized-resale value is **inherently noisy**, wide variance by condition, authentication,
-season, and hype cycle. Per CONSTITUTION III.2, any specific "it's worth $X" claim MUST cite the
+season, and hype cycle. Per the refresh protocol's matrix invariants, any specific "it's worth $X" claim MUST cite the
 sold-comp source (the eBay Sold SERP URL / StockX last-sale read) + date; never assert a resale
 value from memory. When only asking prices are reachable (no sold data), mark **evidence low** and
 say so explicitly ("asks only, no realized comps") rather than implying a market price. Sneaker

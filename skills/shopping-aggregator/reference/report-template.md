@@ -37,7 +37,7 @@
 
 ## Discount stack behind the headline (guardrail #16)
 
-| Discount | Amount | Condition (commitment, minimum, expiry, eligibility) | Mark (CONSTITUTION I.5) |
+| Discount | Amount | Condition (commitment, minimum, expiry, eligibility) | Mark (#4) |
 |---|---|---|---|
 | <subscription / auto-replenish> | -$S | <cancel anytime, no fee, no minimum deliveries; interval; next charge date> | ✓ cart-tested |
 | <coupon, incl. first-order coupon> | -$C | <clip required; renders only after selecting the path> | ✓ cart-tested |
@@ -129,10 +129,10 @@ If applicable (phones, laptops, electronics):
 
 ## Coverage gaps
 
-This section is mandatory and MUST be last, after Sources and any optional sections (CONSTITUTION I.6).
+This section is mandatory and MUST be last, after Sources and any optional sections (#9).
 If no gaps remain, state explicitly: "actively reverse-searched, none found".
 
-Every row carries a **typed reason** (CONSTITUTION II.8), because "one login away" and "no login
+Every row carries a **typed reason** (#9), because "one login away" and "no login
 helps" are different facts and the next run should treat them differently.
 
 | channel / dimension | gap reason | what it would have bought | retry next run? |

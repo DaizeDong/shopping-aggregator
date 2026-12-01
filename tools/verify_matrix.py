@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Deterministic lint + anti-regression gate for the shopping-aggregator skill.
 
-PHILOSOPHY P2 (mechanism-not-intention): the skill is full of advisory "MUST" with no executable
+Mechanism, not intention: the skill is full of advisory "MUST" with no executable
 check behind them. This script is the cheap, real mechanism the skill lacked. The ORIGINAL six
 checks (THREEWAY/FRESH/TEMPLATE/VERSION/RENAME/LIVERUNS) are deterministic, non-judgemental checks
 on DURABLE CONTRACTS / ARTIFACTS — they must keep passing while a parallel agent restructures
 SKILL.md prose, so they gate on schema/artifact facts, not wording.
 
 This file then PORTS market-intel's richer-judgement gates (REPO/GHACTIVE, STAR/DOCCOVER/STALE,
-COVER/CHURN/DELETE, CONST/METH, FRESH-future) and ADDS a DATA envelope check, conservatively:
+COVER/CHURN/DELETE, METH, FRESH-future) and ADDS a DATA envelope check, conservatively:
 the baseline `python tools/verify_matrix.py` MUST stay PASS; anything uncertain is a WARN, never a
 BLOCK. Network gates (REPO/GHACTIVE/STAR) are skipped with `--no-net` for an offline run.
 
@@ -40,12 +40,11 @@ PORTED from market-intel (richer judgement; network gates honour --no-net):
   COVER     vs git baseline: total source rows didn't drop >10%, no shard lost >30% (BLOCK).
   CHURN     vs baseline: a single shard with >40% of lines changed looks like a rewrite => BLOCK.
   DELETE    vs baseline: a source row removed without a death-code => BLOCK (C4 deletion discipline).
-  CONST     CONSTITUTION.md exists and was NOT modified by this run (scope guard; BLOCK).
   METH      SKILL.md keeps L1/L5/E1/E3 tiers + ①②③④ route legend + >=10 numbered guardrails.
 
 ADDED (provenance + registration — new this revision):
   NOHARDCODE SKILL.md prose pairing a tax/duty/de-minimis number (N% / $N) with NO reference/data/
-            citation and NO (assumed) stamp => WARN (CONSTITUTION I.7: numbers resolve to a data row).
+            citation and NO (assumed) stamp => WARN (SKILL.md Step 6: numbers resolve to a data row).
             Scoped to {sales-tax,de-minimis,tariff,duty,customs} so shipping analogies and trust/depth
             thresholds don't false-fire.
   SHARDSYNC A net-new domain shard (vs git baseline) MUST have a reference/sources-index.md row; a
@@ -98,7 +97,6 @@ REPORT_TEMPLATE = os.path.join(REF, "report-template.md")
 SKILLMD = os.path.join(SKILL, "SKILL.md")
 DATA_DIR = os.path.join(REF, "data")
 CHANGELOG = os.path.join(ROOT, "CHANGELOG.md")
-CONSTITUTION = os.path.join(ROOT, "CONSTITUTION.md")
 PLUGIN_JSON = os.path.join(ROOT, ".claude-plugin", "plugin.json")
 
 # git-relative path prefix for the shards (used by COVER/CHURN/DELETE baseline diffs)
@@ -160,7 +158,7 @@ def check_data_freshness(fn, obj, today):
     in this repo stayed green throughout, because the gates only asked whether `last_verified`
     EXISTED and was not in the FUTURE. Nothing ever asked whether it was OLD. A gate that
     reassures is this fleet's signature defect (same shape load_budget's docstring describes).
-    This is the mechanism (PHILOSOPHY P2).
+    This is the mechanism.
 
     One global TTL would be wrong in both directions: statutory sales-tax rates move about once a
     year, while the 2026 US tariff regime moved three times in eight months. So each table
@@ -432,9 +430,9 @@ def run_checks():
     else:
         tmpl = read(REPORT_TEMPLATE)
         if not re.search(r"^#{1,6}\s+coverage gaps?\b", tmpl, re.IGNORECASE | re.MULTILINE):
-            block("TEMPLATE", "report-template.md is missing a 'Coverage gaps' section heading (CONSTITUTION I.6)")
+            block("TEMPLATE", "report-template.md is missing a 'Coverage gaps' section heading (guardrail #9)")
         if not re.search(r"\|\s*[*`]*Ev[*`]*\s*\|", tmpl):
-            block("TEMPLATE", "report-template.md ranking table is missing an 'Ev' (evidence_grade) column (CONSTITUTION I.3)")
+            block("TEMPLATE", "report-template.md ranking table is missing an 'Ev' (evidence_grade) column (guardrail #5b)")
 
     # ---- VERSION: CHANGELOG top version == plugin.json version (BLOCK) ----
     if not os.path.exists(CHANGELOG):
@@ -857,22 +855,6 @@ def run_checks():
                                     f"(D-404/D-STALE/D-PRICE/D-TOS/D-SUPERSEDED) in CHANGELOG or an "
                                     f"Avoid(dead) line")
 
-    # ---- CONST (scope guard on CONSTITUTION.md) ----
-    # CONSTITUTION VII: the constitution changes ONLY through a reasoned PR, never via a refresh sweep.
-    # A missing/deleted constitution is fail-closed (BLOCK). A modification vs baseline is surfaced as a
-    # WARN, not a hard BLOCK: VII expressly permits a PR to amend it (e.g. adding the I.7 landed-cost
-    # provenance rule), so blocking every constitution-touching diff would forbid the very mechanism VII
-    # mandates. The WARN routes the diff to human review, the correct severity for "did you mean to
-    # change the constitution in this change?", while a refresh-sweep that touches it still gets flagged.
-    if not os.path.exists(CONSTITUTION):
-        block("CONST", "CONSTITUTION.md missing")
-    elif have_base:
-        changed = subprocess.run(["git", "diff", "--name-only", BASE, "--", "CONSTITUTION.md"],
-                                 cwd=ROOT, capture_output=True, text=True, encoding="utf-8").stdout.strip()
-        if changed:
-            warn("CONST", "CONSTITUTION.md was modified vs baseline — allowed ONLY via a reasoned PR "
-                          "(CONSTITUTION VII), never a refresh sweep. Route to human review.")
-
     # ---- METH (SKILL.md keeps the tier/grade legend + the numbered guardrails) ----
     # L1/L5/E1/E3 seller-tier + evidence-grade legend lives in SKILL.md. The full ①②③④ channel-route
     # legend is DEFINED in reference/sources-index.md (SKILL.md only references route ④ inline), so ,
@@ -885,7 +867,7 @@ def run_checks():
         for marker in ["L1", "L5", "E1", "E3"]:
             if marker not in skill:
                 block("METH", f"SKILL.md lost tier/grade legend marker '{marker}'")
-        # Guardrail count, monotonic per CONSTITUTION III.4.
+        # Guardrail count, monotonic per the refresh protocol's matrix invariants.
         #
         # This used to count markdown list markers (`1. **...`), which measured FORMATTING rather than
         # coverage: regrouping twelve flat rules under five headings dropped the count to 7 and blocked,
@@ -893,7 +875,7 @@ def run_checks():
         # catch, a rule quietly deleted while the list renumbers itself to stay dense.
         #
         # Count the stable IDs instead (`#1`, `#5b`, `#12`), which are the contract: evidence-schema.md,
-        # report-template.md and the CONSTITUTION all cite guardrails by ID, so an ID cannot vanish
+        # report-template.md and purchase-execution.md cite guardrails by ID, so an ID cannot vanish
         # without breaking a cross-reference. Presentation may change freely; the ID set may only grow.
         guardrail_ids = set(re.findall(r"(?<![\w])#(\d+[a-z]?)\b", skill))
         if len(guardrail_ids) < 10:
@@ -909,7 +891,7 @@ def run_checks():
         warn("METH", "reference/sources-index.md absent — cannot verify the ①②③④ route legend")
 
     # ---- NOHARDCODE (provenance lint; WARN) ----
-    # CONSTITUTION I.7: a tax/duty/de-minimis rate or threshold in SKILL.md prose MUST resolve to a
+    # SKILL.md Step 6: a tax/duty/de-minimis rate or threshold in SKILL.md prose MUST resolve to a
     # reference/data/ row (or be stamped `(assumed)`), never typed from memory. We scan SKILL.md for a
     # money token (an N% rate or a $N amount) co-occurring on a line with a tax/duty keyword; if that
     # line neither points at `data/` nor carries `(assumed)`, it looks like an inline hard-coded fact.
@@ -937,7 +919,7 @@ def run_checks():
                 continue
             warn("NOHARDCODE", f"SKILL.md line {i} pairs a tax/duty number with no data-table "
                                f"reference and no (assumed) stamp — cite reference/data/ or mark "
-                               f"it (assumed) (CONSTITUTION I.7): {ln.strip()[:90]}")
+                               f"it (assumed) (SKILL.md Step 6): {ln.strip()[:90]}")
 
     # ---- SHARDSYNC (registration discipline; BLOCK) ----
     # A net-new domain shard (reference/domains/<x>.md absent at the git baseline) MUST be registered in

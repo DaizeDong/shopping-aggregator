@@ -10,7 +10,7 @@
 Auto-sniffs and applies coupon codes at checkout across thousands of stores, plus optional cashback, plus an "identical product cheaper from another Amazon seller" nudge. Formerly named **"Coupons at Checkout."** Pick only as a third/long-tail layer behind Capital One Shopping + Karma, and only after the **ownership caveat** below.
 
 ## Install
-**Survival check FIRST (rule for this domain).** As of 2026-06 the Chrome Web Store listing is **✓ alive**: v7.36.0, ~100K users, 4.7★, last updated within ~2 weeks of the 2026-03 snapshot (per chrome-stats), publisher NextGen Shopping LLC / System1, so it is currently safe to recommend with the caveat. Re-check the store listing before recommending; if it ever goes stale (no update in many months / delisted), mark it `⚠ Avoid` tombstone per CONSTITUTION III.1 and do not install.
+**Survival check FIRST (rule for this domain).** As of 2026-06 the Chrome Web Store listing is **✓ alive**: v7.36.0, ~100K users, 4.7★, last updated within ~2 weeks of the 2026-03 snapshot (per chrome-stats), publisher NextGen Shopping LLC / System1, so it is currently safe to recommend with the caveat. Re-check the store listing before recommending; if it ever goes stale (no update in many months / delisted), mark it `⚠ Avoid` tombstone per the refresh protocol's matrix invariants and do not install.
 - Chrome Web Store: `chromewebstore.google.com/detail/cently-automatic-coupons/kegphgaihkjoophpabchkmpaknehfamb`
 - Chrome / Edge / Firefox: search "Cently" → Add.
 

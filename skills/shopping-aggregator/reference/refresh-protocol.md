@@ -3,25 +3,22 @@
 This skill's value is a curated shopping-source matrix. Tools, prices, browser-extension
 affiliate-network status, and OSS repo activity in the consumer shopping space move fast (Honey
 went from default-good to avoid in under 12 months; Rakuten terminated Honey from its merchant
-network on 2026-01-12; OSS repos can go silent in 6 months). Re-run this protocol periodically
-to keep `domains/`, `volatile/pricing-install.md`, and `sources-index.md` accurate.
+network on 2026-01-12; OSS repos can go silent in 6 months). Run this protocol when a refresh is
+requested to keep `domains/`, `tools/` and `sources-index.md` accurate.
 
 > This protocol is a **slim adaptation of market-intel's refresh-protocol**. Where the protocols
 > overlap (the Discovery phase mechanics, the gate doctrine, the quality guardrails), this file
 > defers to market-intel and only documents the shopping-specific differences.
 
-## Cadence
+## When to Run
 
-- **Default: monthly** (consumer shopping moves on monthly promo cycle; browser-extension network
-  status can flip overnight as seen with Honey/Rakuten Jan 2026).
-- **Faster (weekly) for volatile domains**: `browser-extensions` (affiliate-network drama),
-  `ai-shopping-assistants` (rapid feature changes 2025-2026).
-- **Slower (quarterly) for stable domains**: `claude-mcps` (small project ecosystem, low churn
-  by volume), `oss-self-host` (repos either active or stale, easy to spot).
-- **Opportunistic**: whenever you hit a dead tool / changed price in a real run, fix that shard
-  immediately + append to the private `live-runs.jsonl` (SKILL.md Step 7, never the repo).
+No task schedules a refresh. Every run verifies the facts it relies on at the time of use
+(SKILL.md Steps 3 to 6), so a dated note is a lead, not a fact. Refresh a shard when a real run
+finds it wrong (dead tool, changed price or install step, a trust event), and record the run's
+observation privately (SKILL.md Step 7, never the repo). Run a full sweep only when the owner
+asks for one; `browser-extensions` and `ai-shopping-assistants` drift fastest.
 
-## Procedure (full monthly sweep)
+## Procedure (full sweep)
 
 The protocol has two phases, **Discovery** (find new) + **Verify & Diff** (confirm/retire old).
 The Discovery phase mechanics are inherited from market-intel's protocol (see
@@ -84,7 +81,7 @@ to skip this.
 - **De-minimis / cross-border duty = mandatory re-check of the CBP primary source every sweep.**
   This is the most volatile and highest-blast-radius figure in the whole matrix: the US de-minimis
   ($800 §321) entry status changed in 2025 to 2026, and a wrong de-minimis assumption silently mis-prices
-  every cross-border landed-cost compute. So on EVERY refresh, not just the monthly cadence,
+  every cross-border landed-cost compute. So on EVERY refresh,
   re-verify `cross-border-duty.json` against **CBP** (cbp.gov / 19 CFR §10.151 / the current Federal
   Register / Executive Order on §321) as the source-of-record, plus the EU Council figure for EU rows.
   If de-minimis is suspended/restored or a rate changed, update the row, its `verified_date`, the
@@ -102,8 +99,8 @@ to skip this.
 
 ### Shopping-specific shard updates
 
-For each domain, update changed rows in `domains/<domain>.md`; move/refresh price+install lines
-in `volatile/pricing-install.md`; bump that section's `last_verified: YYYY-MM`. Update
+For each domain, update changed rows in `domains/<domain>.md` and the price and install lines in
+the affected `tools/<slug>.md`, bumping each touched doc's `last_verified: YYYY-MM`. Update
 `sources-index.md` only if a domain's top pick changed.
 
 Special attention to:
@@ -132,15 +129,11 @@ For every tool deleted/tombstoned:
 - Retain the registry entry with the same status and clear any `top_pick` designation.
   The THREEWAY gate requires every retained per-tool document, including tombstones, in both indexes.
 
-### Record the diff
+### Release
 
-In `CHANGELOG.md` at the repo root: date + per-domain added/removed/changed. Bump
-`.claude-plugin/plugin.json` `version`.
-
-### Commit + push
-
-To whichever Git remote this skill repo lives at. The heartbeat workflow checks for monthly
-activity, see `.github/workflows/heartbeat.yml`.
+A refresh changes shipped instructions, so it ships as a release: write the per-domain
+added/removed/changed notes from the diff and cut it with skill-smith's `bump_version.py`, which
+writes the version, CITATION and the CHANGELOG section and tags the commit.
 
 ## Validation and related protocols
 
@@ -150,14 +143,29 @@ network mode requires an initialized companion data directory for its observatio
 checks report when the selected Git baseline is unavailable. Read the script's current
 check list rather than relying on a fixed count in this document.
 
-A refresh may not relax `CONSTITUTION.md`; changes to the constitution need a reasoned
-review. Use market-intel's horizon-scan protocol when considering a new domain.
+Use market-intel's horizon-scan protocol when considering a new domain.
+
+## Matrix Invariants
+
+A refresh changes the matrix; it never relaxes these, and the run guardrails in SKILL.md are not
+refresh material at all.
+
+- A dead or untrustworthy tool becomes an `⚠ Avoid` tombstone in its tool doc and index row, never a
+  silent deletion. A tool with an active material trust event (a lawsuit plus affiliate-network
+  terminations, as with Honey in 2026) is marked `⚠ Avoid` with a citation to the event.
+- Every cost, install command, last-commit date and every `$`, rate, threshold or quota cites its
+  source (an official URL or a `gh-api` date). A recalled figure is a bug.
+- `last_verified` changes only when the doc was actually re-checked.
+- Coverage (domains, top picks, guardrail IDs) does not shrink without a stated reason in the
+  release notes.
+- `tools/index.md`, `tools/registry.json` and the `tools/<slug>.md` docs stay in three-way
+  agreement, tombstones included.
 
 ## Feedback loop
 
 The skill writes each source outcome and in-scope channel gap to the **private** `live-runs.jsonl` during real runs
 (see SKILL.md Step 7), through `scripts/ledger.py`, at `<config root>/data/metrics/live-runs.jsonl.d/<machine id>.jsonl` (one lane per machine)
-([CONFIG.md](../../../CONFIG.md)). That file is DATA in the verified PRIVATE versioned companion, because its
+([config](config.md)). That file is DATA in the verified PRIVATE versioned companion, because its
 lines record what a real person priced and where it shipped. The repo ships the shape only (`metrics/live-runs.jsonl.example`).
 
 Every `outcome: coverage_gap` record MUST include `gap_reason`, with exactly one of:

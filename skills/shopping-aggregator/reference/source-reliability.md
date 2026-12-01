@@ -229,7 +229,7 @@ different things**, and telling them apart is the whole skill:
 Landed cost is computable end-to-end (source listing + a dated FX source + duty), but the **duty
 regime is volatile and litigated**, it has changed materially inside the lifetime of this skill.
 Never state a rate from memory: resolve every number to a row in `reference/data/` with its
-`verified_date`, and re-verify live when the answer turns on it (CONSTITUTION I.7). The structural
+`verified_date`, and re-verify live when the answer turns on it (SKILL.md Step 6). The structural
 gap worth naming up front: brands sold only through quote/contact-sales channels, or only in another
 region, have **no domestic PDP to read**, that is a coverage gap no tool closes.
 

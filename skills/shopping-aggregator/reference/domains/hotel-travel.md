@@ -46,7 +46,7 @@ DIFFERENT SKUs, list separately). Rules:
   cheapest parking + any resort fee not already in the total − discounts.**
 - **READ the tax, never hard-code it.** Read the `(NN% Tax)` line off the live page. Do NOT type a lodging-tax
   rate from memory (e.g. a large US metro ~14%); same no-hardcoded-rate guardrail as the rest of the skill
-  (#3 / CONSTITUTION I.7). The live-read tax line must carry `snapshot_ts` + the Booking `source_url` so it
+  (#3 and SKILL.md Step 6). The live-read tax line must carry `snapshot_ts` + the Booking `source_url` so it
   stays auditable under guardrails #1/#3 (it is an E1 live read, not a `data/` row, so it must be stamped).
 - **Parking can reorder rankings.** Check whether the quoted total includes parking and add any separate
   charge for the stay. Research the hotel's current parking terms and relevant alternatives (hotel site /

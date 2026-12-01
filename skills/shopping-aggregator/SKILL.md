@@ -6,8 +6,9 @@ description: "Triggers: compare prices, cheapest to buy, good deal, should I wai
 # shopping-aggregator
 
 Compare purchases using current evidence and the price/coverage rules below.
-Delegate retrieval, history and side research to available tools. Follow
-[PHILOSOPHY](../../PHILOSOPHY.md) and [CONSTITUTION](../../CONSTITUTION.md).
+Delegate retrieval, history and side research to available tools; this skill adds
+only the shopping layer (intent, landed cost, seller tiers, coupon tests, the time
+axis) and never rebuilds what those tools already do.
 
 Resolve `reference/` and `scripts/` relative to this file and run `scripts/`
 commands from this directory (resolve a linked skill directory first). The
@@ -100,7 +101,8 @@ source index. Read [tool index](reference/tools/index.md), then only the selecte
 when setup is necessary; verify current official instructions and cost first.
 
 A missing source does not stop all research: use an available alternative and
-state the gap. Respect the host's install/reconnect requirements. Never expose
+state the gap. When the buyer names a tool its doc marks `⚠ Avoid` (Honey, for
+example), say so and why before using anything it surfaces. Respect the host's install/reconnect requirements. Never expose
 keys, credential files or authentication state in transcripts or reports.
 
 ## Step 5: Collect and verify evidence
@@ -280,7 +282,8 @@ load an entire reference directory. For recurring alerts recommend an existing
 price tracker with its current verified setup; this one-shot workflow does not
 create an unattended purchase loop; a subscription bought on instruction is the one exception, and its next charge date is always reported.
 
-For a requested source refresh, follow the refresh protocol and monthly cadence.
-Update evidence and versions together, preserve source tombstones/death codes,
-and run the repository's deterministic checks. Packaging verification uses
+When a run finds a shard wrong, or the owner asks for a refresh, follow the
+refresh protocol: fix the shard with its evidence, keep tombstones and death
+codes, run `python tools/verify_matrix.py --no-net` from the repository root, and
+release the change. Packaging verification uses
 Git's delivery index: a locally present untracked resource is not shipped.

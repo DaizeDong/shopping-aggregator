@@ -52,7 +52,7 @@ not actually take to a real read becomes a `not-attempted` coverage gap (guardra
 > under that retailer's live price, on a link carrying the broker's own affiliate tag. **(2)** An
 > offer is typically a **firm, irrevocable commitment** that auto-charges on acceptance, and the
 > return may carry a restocking fee the accepting retailer sets, so this class cannot be taken to E1
-> the way a PDP can. **(3)** The agent **NEVER submits an offer** (CONSTITUTION V.4). Cover the class
+> the way a PDP can. **(3)** The agent **NEVER submits an offer** (SKILL.md login handoff). Cover the class
 > by naming the broker, a calibrated offer band, and the commitment caveat. Calibrate the band from
 > the brand's observed discount depth, not from the broker's displayed anchor, which is the number
 > most likely to be stale.

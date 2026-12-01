@@ -534,7 +534,7 @@ def live_run_problems(row):
         out.append(("warn", "outcome", "not in the declared set"))
     if row.get("outcome") == "coverage_gap" and not _member(row.get("gap_reason"), GAP_REASONS):
         out.append(("block", "gap_reason", "requires a valid gap_reason for coverage_gap "
-                                           "(CONSTITUTION II.8)"))
+                                           "(SKILL.md #9)"))
     return out
 
 

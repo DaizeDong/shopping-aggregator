@@ -26,7 +26,7 @@ replaces the file atomically, under a lock kept in that repository's git directo
 appends cannot drop each other's rows. Rows are read and written as UTF-8 whatever the console's
 code page, and the three characters that str.splitlines() treats as line breaks are escaped, so
 every row stays one line for every reader. There is no fallback location: a refused row is
-reported in the reply instead (CONSTITUTION II.5).
+reported in the reply instead (SKILL.md Step 7).
 """
 import argparse
 import ctypes
@@ -305,7 +305,7 @@ def main():
     except (StorageError, ValueError, OSError, RuntimeError) as exc:
         print("REFUSED: %s" % exc)
         print("Nothing was written. Fix an invalid row and append again; otherwise report the row in "
-              "the reply (CONSTITUTION II.5).")
+              "the reply (SKILL.md Step 7).")
         return 1
 
 

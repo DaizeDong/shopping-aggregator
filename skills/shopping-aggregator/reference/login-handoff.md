@@ -72,7 +72,7 @@ Applies when an **in-scope** channel class resolves to S2 and the operator is pr
 - **A logged-in page is a PII surface.** After resume, `browser_snapshot` / screenshots MUST be
   scoped to the product content. Never snapshot account, order-history, address-book, saved-payment,
   or messaging views; those render the operator's real name, addresses, and order history into the
-  transcript. This extends CONSTITUTION V.3 from API keys to session PII.
+  transcript. This extends the rule against snapshotting a page that shows an API key to session PII.
 - **Read-only after resume.** An authenticated session makes destructive and financial actions
   reachable that were impossible before. Post-login the agent may navigate and read. It MUST NOT
   place an order, bid, make an offer, message a seller, save an address, or change any setting
@@ -112,7 +112,7 @@ reading prices, not after: the read can fail, the export must not be what you lo
 - Keep the session store outside every public worktree, in the operator's PRIVATE versioned
   storage. A missing private destination or a failed save is a persistence failure, not permission
   to write into this skill repository. Cookies are bearer credentials.
-- **Never print cookie values.** Report domains and counts only (CONSTITUTION V.4).
+- **Never print cookie values.** Report domains and counts only (SKILL.md login handoff).
 - Treat an existing session file as a **capability, not a fact**: it may be stale. Validate with the
   control query before trusting a read, same as a fresh login. Expiry metadata is a poor proxy,
   anti-bot token cookies rotate in minutes and will make a perfectly good store look expired.
