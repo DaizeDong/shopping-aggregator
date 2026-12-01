@@ -1,30 +1,25 @@
 # Changelog
 
-## [Unreleased]
+## [1.0.0] - 2026-12-01
+
+Changes since `a96e044`; earlier history is in git.
 
 ### Changed
 
-- The two run ledgers are split into one lane per machine: `scripts/ledger.py` appends to `data/metrics/live-runs.jsonl.d/<CLAUDE_MACHINE_ID>.jsonl` and `data/purchases.jsonl.d/<CLAUDE_MACHINE_ID>.jsonl` (for example `node-a.jsonl`) and refuses when the id is unset; `ledger.py check`, `scripts/verify_config.py`, `tools/refresh_priority.py` and `tools/verify_matrix.py` read every lane. `scripts/machine_role.py` reads the id from the process environment and `HKCU\Environment`.
-- SKILL.md and CONFIG.md: run `git -C <companion> pull --rebase` before editing `profile.json`, then commit and push.
-- The config examples are now `profile.json.example`, `registry.json.example` and `forwarder-table.json.example` (were `*.example.json`), the one `<file>.example` spelling the fleet_guards schema check accepts.
+- The skill's scripts live in `skills/shopping-aggregator/scripts/`: `init_config.py`, `verify_config.py`, `ledger.py`, `flight_cost.py`, `flight_probe.py` and their shared modules. Run them from the skill directory; `tools/` keeps only the refresh and fixture tools. `config.contract.json` and `storage.contract.json` name the new paths.
+- The config schema is `skills/shopping-aggregator/reference/config.md`, loaded when setting up or changing a config root.
+- Both run ledgers are per-machine lanes: `ledger.py` appends to `data/metrics/live-runs.jsonl.d/<CLAUDE_MACHINE_ID>.jsonl` and `data/purchases.jsonl.d/<CLAUDE_MACHINE_ID>.jsonl` and refuses when the id is unset; the checker, the doctor, `refresh_priority.py` and `verify_matrix.py` read every lane.
+- Run `git -C <companion> pull --rebase` before editing `profile.json`, then commit and push.
+- Config examples are `profile.json.example`, `registry.json.example` and `forwarder-table.json.example`.
+- Ledger and cache writes use path checks only: the data directory must sit in a separate versioned companion outside this repository, and every destination must stay inside it, outside Git metadata and nested repositories, with no filesystem alias. There is still no in-repository fallback.
+- The source refresh runs on request or when a run finds a shard wrong, not on a monthly cadence; its matrix invariants (tombstones, cited facts, three-way registry agreement) are in `refresh-protocol.md`. Install guidance points at each tool doc, and costs are verified on the official site at use.
+- The skill and plugin descriptions state trigger situations only.
 
 ### Removed
 
-- The `guards` and `style` submodules and the pii-guard, dash-guard, doc-contract, load-budget, fleet-sync and gate workflows. The `.githooks/` shims run the privacy checks and the dash check (on added lines) from the local fleet-guards and fleet-style checkouts named by `git config fleet.guards` and `fleet.style`, and block while either is unset. `scripts/config_runtime.py`, `tools/evaluation_store.py`, `tools/refresh_priority.py` and `tools/verify_matrix.py` resolve storage through the installed `fleet_guards.runtime.companion_resolver`; the gitlink and pinned-bytes checks on the guards submodule are gone. `tools/verify_matrix.py` is now run by hand, and a clone no longer needs `--recurse-submodules`.
-- The test suite (`tools/test_*.py`) and the CI step that ran it; confirmed-working features keep no tests.
-- The runtime PRIVATE visibility proof before every ledger append, evaluation read or write and matrix cache write (receipt lookup, effective remote routes, `git rev-parse HEAD`, `git check-ignore` and storage-contract admission on each call). `tools/evaluation_store.py` and the config doctor now use path checks only: the data directory must resolve and exist in a separate versioned companion outside this tool repository, and destinations must stay inside it, outside Git metadata and nested repositories, with no filesystem alias. Unresolved storage still fails with initialization guidance and there is no in-repository fallback. Commit-time Guards hooks and CI are unchanged. Proof-only tests and the `storage_visibility_fixture` generator are gone.
-- The repeat checks the proof left behind in `tools/evaluation_store.py`: the tool-tree containment test now runs once, on the companion repository (the duplicate guards `assert_outside_own_repo` call and the per-path repeat are gone); `prepare_store` checks the data directory once; `atomic_writer` checks both paths once before staging and keeps only the single-link check on the open staging file (no post-write recheck or inode comparison); `output_path` drops its unused `directory` and `transient` parameters. Docs and the doctor label now give the real reason nothing under `data/` may be ignored: an ignored path never reaches the companion's history.
-
-### Configuration and storage contracts
-
-- Per-person cache and selected evaluation retention follow the same per-kind rules as the companion root.
-- Set a 64 MiB companion working-data review threshold. Required observations and
-  recovery state stay protected when the threshold is exceeded.
-
-### Fixed
-- Document the existing companion identity marker for convention-based discovery
-  when literal Git configuration cannot establish the intended PRIVATE root.
-- Both READMEs and the design rationale rank by checkout cost: sticker price plus shipping, tax and duty, minus verified checkout discounts. Delayed cashback remains a separate conditional note, consistent with the existing workflow and historical correction.
+- The scenario-eval harness (`tools/scenario_eval.py`, rubric, judge protocol, scenarios) and the companion's `data/evaluation/runs/` artifact; no run was ever recorded.
+- `ROADMAP.md`, `PHILOSOPHY.md`, `CONSTITUTION.md`, `README_CN.md`, `reference/volatile/pricing-install.md`, the root `scripts/` folder and the heartbeat workflow. Run rules stay as SKILL.md guardrails, and `verify_matrix.py` drops its CONST check.
+- The guards and style submodules and their CI workflows; the `.githooks` forwarders run the privacy and dash checks from the local fleet-guards and fleet-style checkouts.
 
 ## [0.10.0] - 2026-10-03
 
