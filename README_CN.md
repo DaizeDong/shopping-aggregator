@@ -8,6 +8,7 @@
 [![数据表](https://img.shields.io/badge/%E6%95%B0%E6%8D%AE%E8%A1%A8-%E7%A8%8E%20%7C%20%E5%85%B3%E7%A8%8E%20%7C%20FX%20%7C%20%E8%BF%90%E8%B4%B9-green?style=flat)](skills/shopping-aggregator/reference/data/README.md)
 [![语言](https://img.shields.io/badge/%E8%AF%AD%E8%A8%80-EN%20%2F%20CN-blue?style=flat)](#语言)
 [![Roadmap](https://img.shields.io/badge/Roadmap-v0.10.0-purple?style=flat)](ROADMAP.md)
+[![Built with skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet?style=flat)](https://github.com/DaizeDong/skill-smith)
 
 [English](README.md) | [中文版](README_CN.md)
 
@@ -211,6 +212,10 @@ python scripts/verify_config.py      # 体检：打印选中的配置根；profi
 discovery-state 日志（v0.3 闭环）。详见 [ROADMAP.md](ROADMAP.md)。
 
 ---
+
+## 致谢与引用
+
+本仓库用 [skill-smith](https://github.com/DaizeDong/skill-smith) v0.2.0 构建。脚手架和规范检查来自 skill-smith（MIT）；shopping-aggregator 使用自己的 [LICENSE](LICENSE)。引用 shopping-aggregator 请用 [CITATION.cff](CITATION.cff)（GitHub 上的 "Cite this repository"）。
 
 ## 语言
 
