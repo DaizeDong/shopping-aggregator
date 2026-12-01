@@ -298,8 +298,7 @@ snapshots, which is precisely why a re-fetch gate cannot catch them.
   the shortest. **Unknown is infinity for a max-filter and never zero**, and the same asymmetry applies
   to any "smaller is better" field: a missing weight, a missing distance, a missing delivery estimate.
 
-The detection that works for all three is a **negative control in the test suite**: reintroduce the
-bug deliberately and assert the suite goes red. A suite that only ever passes cannot distinguish
-"nothing is wrong" from "not looking". Poison-testing these three took minutes and each one failed
-loudly with the exact historical symptom.
+The detection that works for all three is a parser self-check that fails loudly on each of these
+shapes, as `python scripts/flight_probe.py selftest` does for the flight parser: a check that only
+ever passes cannot distinguish "nothing is wrong" from "not looking".
 

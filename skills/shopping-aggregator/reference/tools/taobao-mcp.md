@@ -20,7 +20,7 @@ After install + cookie injection: `ToolSearch select:taobao_mcp`, then call `get
 
 ## General experience & gotchas (踩坑)
 - **Cookie maintenance is the real cost.** Plan to refresh every 1-2 weeks; automated headless login is fragile (Taobao's slider-captcha is hard).
-- **9★, single-author repo**, high abandonment risk. Pin to a specific commit if relying on it; refresh-protocol re-checks monthly.
+- **9★, single-author repo**, high abandonment risk. Pin to a specific commit if relying on it; re-check its last commit before recommending it.
 - **App-only prices invisible** (see `domains/taobao-tmall.md` real-run lesson 1). Web-public price ≠ user-actual price. Always state this caveat in the output.
 - **Detection risk**: persistent scraping from one Taobao account → account safety verification → cookie invalidation. Use a throwaway account, not your main.
 - **No Tmall flagship store special pricing** (店铺会员价 / 88VIP) shown, same web-public-only limitation.

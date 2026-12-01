@@ -62,7 +62,7 @@ subscription target.
 
 **Real-run lesson:** treat any indie consumer-shopping MCP as **at-risk for silent drift /
 abandonment**, verify the repo's last-commit date in the tool doc's `Last verified` line before
-recommending an install. Refresh-protocol re-checks these monthly.
+recommending an install.
 
 **Install guidance:** each tool's `## Install` in its [tool doc](../tools/index.md) and the [install guide](../install-guide.md); confirm current cost and steps on the official site first.
 

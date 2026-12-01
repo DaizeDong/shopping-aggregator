@@ -28,7 +28,7 @@ number alone cannot establish that two offers sell the same product.
 | Skiplagged | ④ browser / available public response | E2 corroboration; a hidden-city itinerary requires explicit disclosure of its restrictions |
 | Ticket agency or consolidator | ④ selected written quote / booking page | Seller-specific E1 only for its own offer; independently verify ticketing, refunds and fees |
 
-The repository's `scripts/flight_probe.py` parses prices inside their own offer
+This skill's `scripts/flight_probe.py` parses prices inside their own offer
 cards. An unpriced card remains `price_unavailable`; it must never receive a
 neighboring price. Run `python scripts/flight_probe.py selftest` before relying on
 its parser. This checks parser behavior, not live site availability.
@@ -65,7 +65,7 @@ cost terms are `fare`, `tax`, `checked_bags`, `cabin_bags`, `seat_selection`, `p
 `scripts/flight-quote-fixture.json` illustrates the shape only.
 Included or unneeded baggage requires a verified zero cost, not an omitted term.
 
-Run `python scripts/flight_cost.py <private-quote-path>` from the repository root.
+Run `python scripts/flight_cost.py <private-quote-path>` from the skill directory.
 The checker validates declared evidence and arithmetic. It does not fetch the
 sources or establish that transport labels are honest. A fresh verifier must
 re-open the selected offers and substantiate those declarations. Only then may
