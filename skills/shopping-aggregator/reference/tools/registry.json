@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_from": "tools/index.md + tools/*.md",
+  "kept_in_step_with": "tools/index.md + tools/*.md (verify_matrix THREEWAY)",
   "tools": [
     {"slug": "keepa", "name": "Keepa (+ Keepa MCP)", "kind": "saas+mcp", "repo": "cosjef/Keepa_MCP", "domain": "amazon-us", "top_pick": true},
     {"slug": "camelcamelcamel", "name": "Camelcamelcamel", "kind": "saas", "repo": null, "domain": "amazon-us", "top_pick": true},

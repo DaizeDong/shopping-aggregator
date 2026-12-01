@@ -120,8 +120,7 @@ For every tool ADDed or REPLACEd:
   verified against official site or gh-api).
 - Add its row to `reference/tools/index.md`.
 - Update `reference/tools/registry.json` with the {slug, name, kind, repo, domain, top_pick}
-  entry. **The registry is regenerated**, not hand-edited, when the index drifts (see
-  market-intel's verify_matrix.py for the regen script if importing the gate later).
+  entry in the same change; `verify_matrix.py` THREEWAY checks that the three agree.
 
 For every tool deleted/tombstoned:
 - Mark its doc `⚠ Avoid (dead/superseded)` (never silent-delete).
