@@ -1,5 +1,20 @@
 # Changelog
 
+## [2.0.0] - 2026-12-02
+
+### Changed
+
+- **Configuration is defined in `config.schema.json`.** Every setting the skill reads has a type, default or requiredness, scope and description there, and `CONFIG.md` is generated from it. The profile, the source registry and each forwarder rate table are documents under the companion's `config/`; defaults (risk cutoffs, subscription interval, nullable travel fields) are filled by the loader, so a companion file holds only what its owner chose.
+- **Companion schema 1.** `config_cli.py migrate` moves `profile.json` and `registry.json` to `config/`, each `reference/forwarder-<name>.json` to `config/forwarders/<name>.json`, drops the per-file `schema_version` and `skill` keys and the profile's `rate_table` and `duty_inclusive` (the table owns it), and retires `people/README.md`. Run `python skills/shopping-aggregator/scripts/config_cli.py migrate`, then `--apply --previous-release v1.0.1`, and commit in the companion.
+- `scripts/skill_config.py` loads and validates the configuration; the identity, contact and payment refusals, the US ZIP and state rules and the forwarder agreement rules are its two declared cross-field checks in `scripts/config_schema.py`.
+- `scripts/verify_config.py` loads the configuration, then checks the companion's declared layout, ignore rules, ledgers and environment. `scripts/ledger.py` takes the profile id from the loaded configuration.
+- Ledger and storage rules moved from `reference/config.md` to `reference/ledgers.md`. Config examples are `profile.json.example`, `registry.json.example` and `forwarders.json.example` at the repository root.
+- `.skill-profile.json` records the optional documents; the README carries the standard badge row.
+
+### Removed
+
+- `config.contract.json`, `scripts/init_config.py` (use `config_cli.py init --config-dir <clone>`), `scripts/config_runtime.py` and `reference/config.md`.
+
 ## [1.0.1] - 2026-12-02
 
 ### Added

@@ -5,7 +5,7 @@ type: software
 authors:
   - alias: DaizeDong
 abstract: "Compare consumer purchases by what you would actually pay at checkout, with every price read live, dated and verified, and buy on explicit instruction."
-version: "1.0.1"
+version: "2.0.0"
 date-released: "2026-12-02"
 license: MIT
 repository-code: "https://github.com/DaizeDong/shopping-aggregator"
