@@ -64,6 +64,12 @@ needs, but it never submits an order itself. The companion's layout is declared 
   reported as a typed gap.
 - Purchases are retail only, at retailers where the selected profile allows agent checkout.
 
+## Documentation
+
+- [PHILOSOPHY.md](PHILOSOPHY.md)
+- [README_CN.md](README_CN.md)
+- [ROADMAP.md](ROADMAP.md)
+
 ## Acknowledgements and Citation
 
 Built with [skill-smith](https://github.com/DaizeDong/skill-smith) (MIT); shopping-aggregator keeps its own [LICENSE](LICENSE). To cite shopping-aggregator, use [CITATION.cff](CITATION.cff) ("Cite this repository" on GitHub).

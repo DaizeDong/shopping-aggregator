@@ -8,7 +8,8 @@ description: "Compare prices, judge a deal or when to buy, find the cheapest hot
 Compare purchases using current evidence and the price/coverage rules below.
 Delegate retrieval, history and side research to available tools; this skill adds
 only the shopping layer (intent, landed cost, seller tiers, coupon tests, the time
-axis) and never rebuilds what those tools already do.
+axis) and never rebuilds what those tools already do. Reasons and rejected
+alternatives for these rules: [PHILOSOPHY.md](../../PHILOSOPHY.md).
 
 Resolve `reference/` and `scripts/` relative to this file and run `scripts/`
 commands from this directory (resolve a linked skill directory first). The
