@@ -20,7 +20,7 @@ Same scheme as market-intel, without its per-domain price file: costs are verifi
 |---|---|---|
 | **L0 overview** (this file + market-intel's install-guide) | mechanics inherited + shopping-specific deltas below | how to install anything in general (market-intel's) + the shopping-specific tool kinds (here) |
 | **L2 per-tool** | `reference/tools/<slug>.md` → `## Install` | install + auth + usage + gotchas for one specific tool. Find the slug in `reference/tools/index.md`. |
-| **L3 ops state (recommended)** | your config root in a private companion repo ([config](config.md)): `registry.json` and `profile.json` | which tools *you* installed, *your* memberships and store credit, which retailers the agent may check out at |
+| **L3 ops state (recommended)** | your private companion repo ([CONFIG.md](../../../CONFIG.md)): `config/registry.json` and `config/profile.json` | which tools *you* installed, *your* memberships and store credit, which retailers the agent may check out at |
 
 ## Shopping tool categories
 
@@ -40,8 +40,8 @@ Shopping sources use four installation routes:
 ## User-side tool detection (no automation)
 
 For browser extensions / apps / accounts (Capital One Shopping, Honey, 慢慢买 App, Keepa
-subscription), the skill **cannot detect**. Read the selected config root first (`registry.json`
-tools, `profile.json` memberships and accounts) and ask only about what it does not list:
+subscription), the skill **cannot detect**. Read the selected companion first (`config_cli.py show`: registry
+tools, profile memberships and accounts) and ask only about what it does not list:
 
 > "Do you already have any of these installed: Capital One Shopping / Karma / Honey / 慢慢买
 > App / a Keepa subscription? If yes, I'll use them; if no, I may recommend installing one
@@ -71,9 +71,10 @@ these source-selection and configuration rules:
   Depot) firecrawl handles fine.
 - **playwright MCP is the default for live e-commerce price reads**; market-intel's matrix
   also favors it but for different reasons (acting human / cookie state).
-- The **L3 config root** has its own schema here, not market-intel's: [config](config.md)
-  defines `profile.json` (memberships, ship-to, accounts, purchase defaults), `registry.json`
-  (installed tools) and the run ledgers, and `python scripts/init_config.py` creates one.
+- The **L3 companion** has its own schema here, not market-intel's: [CONFIG.md](../../../CONFIG.md)
+  defines the profile (memberships, ship-to, accounts, purchase defaults), the registry
+  (installed tools) and forwarder tables, [ledgers](ledgers.md) the run ledgers, and
+  `python scripts/config_cli.py init --config-dir <clone>` creates one.
 
 ## Cross-reference with market-intel
 
@@ -84,7 +85,7 @@ these source-selection and configuration rules:
 | `claude mcp add` two-ways procedure (with vs without key) | market-intel install-guide § Adding an MCP |
 | Verifying an install (current-session operation, authentication and content) | market-intel install-guide § Verify an install |
 | Windows-specific gotchas | market-intel install-guide § Windows-specific notes |
-| Bootstrap a private config root | `python scripts/init_config.py`, then [config](config.md); the companion contract is [fleet-guards COMPANION.md](https://github.com/DaizeDong/fleet-guards/blob/main/COMPANION.md) |
+| Bootstrap a private companion | `python scripts/config_cli.py init --config-dir <clone>`, then [CONFIG.md](../../../CONFIG.md); the companion contract is [fleet-guards COMPANION.md](https://github.com/DaizeDong/fleet-guards/blob/main/COMPANION.md) |
 | Shopping-tool categories (browser ext, mobile app, OSS) | this file ↑ |
 | Per-retailer install entry points (Amazon / Taobao / JD / etc.) | `domains/<domain>.md` |
 | Per-tool install + gotchas | `tools/<slug>.md` (slug in `tools/index.md`) |

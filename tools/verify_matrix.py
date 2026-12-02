@@ -344,7 +344,7 @@ def run_checks():
     from delivery_check import delivery_errors
     for error in delivery_errors(ROOT):
         block("DELIVERY", error)
-    # ---- CONFIGROOT: no real config root is tracked anywhere in this public tree (reference/config.md) ----
+    # ---- CONFIGROOT: no real companion file is tracked anywhere in this public tree (CONFIG.md) ----
     # .dataclass.json seals the config-root names at the top level only, and data_boundary's run
     # shapes do not know a profile or a purchases ledger, so a root copied one level down would pass
     # both. A tracked file with a config root's own name is refused wherever it sits; the published
@@ -356,7 +356,8 @@ def run_checks():
         _name = _rel.rsplit("/", 1)[-1]
         if (_name in ("profile.json", "purchases.jsonl", "row.json")
                 or re.fullmatch(r"forwarder-[^.]+\.json", _name)
-                or _rel.startswith("people/") or "/people/" in _rel):
+                or _rel.startswith(("people/", "config/forwarders/")) or "/people/" in _rel
+                or "/config/forwarders/" in _rel or _name == ".skill-config.json"):
             block("CONFIGROOT", f"{_rel} has the name of a config-root file; real roots live only in "
                                 f"the PRIVATE companion")
     # ================================================================= ORIGINAL CHECKS (unchanged)

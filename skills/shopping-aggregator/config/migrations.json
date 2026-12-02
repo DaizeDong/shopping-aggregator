@@ -1,0 +1,11 @@
+{
+  "transitions": [
+    {
+      "from": 0, "to": 1, "kind": "transform", "module": "0001_from_legacy.py",
+      "summary": "Adopt config.schema.json: profile.json and registry.json move to config/, each forwarder rate table to config/forwarders/<name>.json, and the people/ README is retired",
+      "legacy_markers": ["profile.json", "registry.json"],
+      "sources": ["profile.json", "registry.json", "reference/forwarder-*.json", "people/README.md"],
+      "retire": ["/schema_version", "/skill", "/forwarders/*/rate_table", "/forwarders/*/duty_inclusive", "/name"]
+    }
+  ]
+}

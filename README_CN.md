@@ -1,6 +1,12 @@
 # shopping-aggregator
 
-[![Built with skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet?style=flat)](https://github.com/DaizeDong/skill-smith)
+<!-- generated:badges -->
+[![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
+[![Version: v1.0.1](https://img.shields.io/badge/Version-v1.0.1-blue)](CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![Config Schema: v1](https://img.shields.io/badge/Config%20Schema-v1-informational)](CONFIG.md)
+[![Built with: skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet)](https://github.com/DaizeDong/skill-smith)
+<!-- /generated:badges -->
 
 按结账时真正要付的钱比较购物方案：每个价格都现场读取、标注时间、经过核验，并且只在你明确指示时下单。
 
@@ -16,7 +22,7 @@
 
 ## 安装
 
-在 Claude Code 里运行 `/plugin install github:DaizeDong/shopping-aggregator`。配置脚本需要本机 fleet-guards 检出提供的 `fleet_guards` 包，初始化和体检步骤见 [README.md](README.md#install) 和[配置说明](skills/shopping-aggregator/reference/config.md)。
+在 Claude Code 里运行 `/plugin install github:DaizeDong/shopping-aggregator`。配置脚本需要 `jsonschema>=4.17` 和本机 fleet-guards 检出提供的 `fleet_guards` 包，初始化和体检步骤见 [README.md](README.md#install)，每一项配置、默认值和设置方法见 [CONFIG.md](CONFIG.md)。
 
 ## 文档
 

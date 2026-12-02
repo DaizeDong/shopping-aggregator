@@ -3,25 +3,21 @@
   "tool": "shopping-aggregator",
   "max_bytes": 67108864,
   "protected_paths": [
-    "profile.json",
-    "registry.json",
+    "config/profile.json",
+    "config/registry.json",
+    "config/forwarders/*.json",
     "data/purchases.jsonl.d/*.jsonl",
     "data/metrics/live-runs.jsonl.d/*.jsonl",
-    "data/metrics/live-runs.legacy.jsonl",
-    "people/*/profile.json",
-    "people/*/registry.json",
-    "people/*/data/purchases.jsonl.d/*.jsonl",
-    "people/*/data/metrics/live-runs.jsonl.d/*.jsonl",
-    "people/*/data/metrics/live-runs.legacy.jsonl"
+    "data/metrics/live-runs.legacy.jsonl"
   ],
   "artifacts": [
     {
-      "artifact_id": "profile",
-      "path_pattern": "profile.json",
-      "purpose": "The buyer's settings: market, destination, memberships, store credit, checkout permissions and purchase defaults.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "The owner, through skills/shopping-aggregator/scripts/init_config.py and later hand edits",
-      "consumer_or_final_deliverable": "skills/shopping-aggregator/scripts/verify_config.py, skills/shopping-aggregator/scripts/ledger.py and every shopping run (SKILL.md)",
+      "artifact_id": "config-profile",
+      "path_pattern": "config/profile.json",
+      "purpose": "The buyer's settings: market, destination, memberships, store credit, checkout permissions, purchase defaults, risk cutoffs, travel defaults and preferences.",
+      "schema": "config.schema.json#/$defs/profile",
+      "producer": "The owner, through skills/shopping-aggregator/scripts/config_cli.py set and hand edits",
+      "consumer_or_final_deliverable": "skills/shopping-aggregator/scripts/skill_config.py for every script and every shopping run (SKILL.md Step 1)",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -29,12 +25,12 @@
       }
     },
     {
-      "artifact_id": "registry",
-      "path_pattern": "registry.json",
-      "purpose": "Which optional sources (MCP servers, REST and python-lib tools) this root has set up.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "The owner, through skills/shopping-aggregator/scripts/init_config.py and later hand edits",
-      "consumer_or_final_deliverable": "skills/shopping-aggregator/scripts/verify_config.py, tools/verify_matrix.py and the source routing in SKILL.md",
+      "artifact_id": "config-registry",
+      "path_pattern": "config/registry.json",
+      "purpose": "Which optional sources (MCP servers, REST and python-lib tools) this buyer has set up.",
+      "schema": "config.schema.json#/$defs/registry",
+      "producer": "The owner, through skills/shopping-aggregator/scripts/config_cli.py set and hand edits",
+      "consumer_or_final_deliverable": "The source routing in SKILL.md and the checkout runner selection in reference/purchase-execution.md",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -42,12 +38,12 @@
       }
     },
     {
-      "artifact_id": "metadata",
-      "path_pattern": "README.md",
-      "purpose": "Generated pointer from the root back to the config reference.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "skills/shopping-aggregator/scripts/init_config.py",
-      "consumer_or_final_deliverable": "The owner restoring or inspecting the root",
+      "artifact_id": "config-forwarders",
+      "path_pattern": "config/forwarders/*.json",
+      "purpose": "One private rate table per parcel forwarder the profile names, keyed by the forwarder name.",
+      "schema": "config.schema.json#/$defs/forwarder_table",
+      "producer": "The owner, from the forwarder's own rate card",
+      "consumer_or_final_deliverable": "Shopping runs that price shipping through a forwarder (SKILL.md Step 5)",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -55,12 +51,103 @@
       }
     },
     {
-      "artifact_id": "ignore",
-      "path_pattern": ".gitignore",
-      "purpose": "Ignore rules that keep secrets/* and credential files out of accidental staging while leaving data/ versioned.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "skills/shopping-aggregator/scripts/init_config.py",
-      "consumer_or_final_deliverable": "git and the secrets check in skills/shopping-aggregator/scripts/verify_config.py",
+      "artifact_id": "config-amazon-checkout-runner",
+      "path_pattern": "tools/amazon-checkout-runner/amazon_buy.py",
+      "purpose": "Owner-supplied runner that drives Amazon checkout in a real browser; an asset, read as opaque content.",
+      "schema": "config.schema.json#/x-config/assets",
+      "producer": "The owner",
+      "consumer_or_final_deliverable": "The purchase step when registry /tools lists amazon-checkout-runner installed (reference/purchase-execution.md)",
+      "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
+      "retention_rule": {
+        "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
+        "class": "core"
+      }
+    },
+    {
+      "artifact_id": "tool-templates",
+      "path_pattern": "tools/*/*.template",
+      "purpose": "Per-tool setup templates (env.template, claude.json.template) with <UPPER_SNAKE> placeholders, never values.",
+      "schema": "config.schema.json#/$defs/tool",
+      "producer": "The owner, from the tool's setup steps",
+      "consumer_or_final_deliverable": "Tool installation",
+      "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
+      "retention_rule": {
+        "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
+        "class": "core"
+      }
+    },
+    {
+      "artifact_id": "tool-placeholder",
+      "path_pattern": "tools/.gitkeep",
+      "purpose": "Keeps tools/ in the companion history when it has no other file.",
+      "schema": "none",
+      "producer": "The owner",
+      "consumer_or_final_deliverable": "git",
+      "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
+      "retention_rule": {
+        "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
+        "class": "core"
+      }
+    },
+    {
+      "artifact_id": "secrets-billing-address",
+      "path_pattern": "secrets/billing-address.json",
+      "purpose": "The card's billing address as a JSON object of strings (first, last, street1, street2, city, state, zip, country, phone); deliberately tracked in the PRIVATE companion.",
+      "schema": "config.schema.json#/x-config/secrets",
+      "producer": "The owner",
+      "consumer_or_final_deliverable": "An external checkout tool; no script of this skill resolves it",
+      "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
+      "retention_rule": {
+        "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
+        "class": "core"
+      }
+    },
+    {
+      "artifact_id": "secrets-tool-env",
+      "path_pattern": "secrets/*.env",
+      "purpose": "Per-tool credentials as KEY=VALUE lines, UTF-8 without BOM, named after the tool slug; ignored unless deliberately tracked.",
+      "schema": "config.schema.json#/$defs/tool",
+      "producer": "The owner",
+      "consumer_or_final_deliverable": "MCP and REST tool setup per tools/<slug>/env.template",
+      "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
+      "retention_rule": {
+        "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
+        "class": "core"
+      }
+    },
+    {
+      "artifact_id": "secrets-readme",
+      "path_pattern": "secrets/README.md",
+      "purpose": "Names and accepted sources of the declared secrets, never values.",
+      "schema": "config.schema.json#/x-config/secrets",
+      "producer": "skills/shopping-aggregator/scripts/config_cli.py init",
+      "consumer_or_final_deliverable": "The owner restoring credentials",
+      "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
+      "retention_rule": {
+        "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
+        "class": "core"
+      }
+    },
+    {
+      "artifact_id": "secrets-placeholder",
+      "path_pattern": "secrets/.gitkeep",
+      "purpose": "Keeps secrets/ in the companion history.",
+      "schema": "none",
+      "producer": "The owner",
+      "consumer_or_final_deliverable": "git",
+      "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
+      "retention_rule": {
+        "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
+        "class": "core"
+      }
+    },
+    {
+      "artifact_id": "stamp",
+      "path_pattern": ".skill-config.json",
+      "purpose": "Which skill and schema version this companion holds, and the release that wrote it.",
+      "schema": "skills/shopping-aggregator/scripts/skill_config.py",
+      "producer": "skills/shopping-aggregator/scripts/config_cli.py init and migrate",
+      "consumer_or_final_deliverable": "The loader, which refuses a stamp it cannot load",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -71,8 +158,8 @@
       "artifact_id": "marker",
       "path_pattern": ".companion",
       "purpose": "Ownership marker (single line shopping-aggregator) for companion discovery.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "skills/shopping-aggregator/scripts/init_config.py",
+      "schema": "fleet_guards companion resolver",
+      "producer": "skills/shopping-aggregator/scripts/config_cli.py init",
       "consumer_or_final_deliverable": "fleet_guards.runtime.companion_resolver",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
@@ -81,12 +168,12 @@
       }
     },
     {
-      "artifact_id": "credentials",
-      "path_pattern": "secrets/**",
-      "purpose": "Per-tool credentials (secrets/<slug>.env) and the card billing address used by a separate checkout tool.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "The owner",
-      "consumer_or_final_deliverable": "MCP and REST tool setup per tools/<slug>/env.template; the external checkout tool reads billing-address.json",
+      "artifact_id": "metadata",
+      "path_pattern": "README.md",
+      "purpose": "Generated description of this companion from the main repository's declarations.",
+      "schema": "skills/skill-smith companion_readme.py",
+      "producer": "skill-smith companion_readme.py",
+      "consumer_or_final_deliverable": "The owner restoring or inspecting the companion",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -94,12 +181,12 @@
       }
     },
     {
-      "artifact_id": "templates",
-      "path_pattern": "tools/**",
-      "purpose": "Per-tool templates (env.template, claude.json.template) and machine-bound runner scripts named by a python-lib registry entry.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "The owner, from the registry setup steps in the config reference",
-      "consumer_or_final_deliverable": "Tool installation and the python-lib runner a registry entry names",
+      "artifact_id": "ignore",
+      "path_pattern": ".gitignore",
+      "purpose": "Ignore rules that keep secrets/* out of accidental staging while leaving data/ versioned.",
+      "schema": "none",
+      "producer": "skills/shopping-aggregator/scripts/config_cli.py init",
+      "consumer_or_final_deliverable": "git and the secrets check in skills/shopping-aggregator/scripts/verify_config.py",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -107,12 +194,12 @@
       }
     },
     {
-      "artifact_id": "reference",
-      "path_pattern": "reference/**",
-      "purpose": "Private reference tables a profile points at, such as a forwarder shipping rate table.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "The owner",
-      "consumer_or_final_deliverable": "Shopping runs that price shipping through a forwarder",
+      "artifact_id": "people",
+      "path_pattern": "people/**",
+      "purpose": "Another buyer's complete companion root with this same layout and its own stamp, initialized and migrated on its own with --config-dir.",
+      "schema": "config.schema.json",
+      "producer": "The owner, through skills/shopping-aggregator/scripts/config_cli.py init --config-dir people/<id>",
+      "consumer_or_final_deliverable": "Every script given --config-dir people/<id>",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
@@ -123,7 +210,7 @@
       "artifact_id": "observations",
       "path_pattern": "data/metrics/live-runs.jsonl.d/*.jsonl",
       "purpose": "Append-only per-machine lanes of what runs observed about sources (SKILL.md Step 7).",
-      "schema": "skills/shopping-aggregator/reference/config.md",
+      "schema": "skills/shopping-aggregator/reference/ledgers.md",
       "producer": "skills/shopping-aggregator/scripts/ledger.py append live-runs",
       "consumer_or_final_deliverable": "skills/shopping-aggregator/scripts/ledger.py check, skills/shopping-aggregator/scripts/verify_config.py and tools/refresh_priority.py",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
@@ -136,7 +223,7 @@
       "artifact_id": "purchases",
       "path_pattern": "data/purchases.jsonl.d/*.jsonl",
       "purpose": "Append-only per-machine lanes of every order action taken on the buyer's instruction.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
+      "schema": "skills/shopping-aggregator/reference/ledgers.md",
       "producer": "skills/shopping-aggregator/scripts/ledger.py append purchases",
       "consumer_or_final_deliverable": "skills/shopping-aggregator/scripts/ledger.py check, skills/shopping-aggregator/scripts/verify_config.py and later runs that check reorders and subscriptions",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
@@ -149,8 +236,8 @@
       "artifact_id": "placeholders",
       "path_pattern": "data/.gitkeep",
       "purpose": "Keeps the required data/ directory in the companion history when it has no other file.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "skills/shopping-aggregator/scripts/init_config.py",
+      "schema": "skills/shopping-aggregator/reference/ledgers.md",
+      "producer": "skills/shopping-aggregator/scripts/config_cli.py init",
       "consumer_or_final_deliverable": "git",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
@@ -162,8 +249,8 @@
       "artifact_id": "unreconciled-legacy",
       "path_pattern": "data/metrics/live-runs.legacy.jsonl",
       "purpose": "Frozen pre-schema observation rows that could not be reconciled to the current schema.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "Manual reconciliation (config reference, Ledgers)",
+      "schema": "skills/shopping-aggregator/reference/ledgers.md",
+      "producer": "Manual reconciliation (reference/ledgers.md)",
       "consumer_or_final_deliverable": "None at runtime; the owner during reconciliation",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
@@ -175,7 +262,7 @@
       "artifact_id": "activity-cache",
       "path_pattern": "data/cache/**",
       "purpose": "Rebuildable GitHub-activity and network lookup cache.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
+      "schema": "skills/shopping-aggregator/reference/ledgers.md",
       "producer": "tools/verify_matrix.py online run",
       "consumer_or_final_deliverable": "tools/verify_matrix.py and tools/refresh_priority.py",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
@@ -188,241 +275,18 @@
       "artifact_id": "storage-receipts",
       "path_pattern": "data/retention/*.json",
       "purpose": "Compact storage lifecycle and reconciliation decisions, not a raw-output archive.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
+      "schema": "skills/shopping-aggregator/reference/ledgers.md",
       "producer": "The operator running a storage review",
       "consumer_or_final_deliverable": "The owner and later storage reviews",
       "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
       "retention_rule": {
         "rule": "Keep current lossless/reconciliation receipts and unresolved decisions; do not use this directory as an indefinite raw-output archive.",
-        "class": "core"
-      }
-    },
-    {
-      "artifact_id": "person-profile",
-      "path_pattern": "people/*/profile.json",
-      "purpose": "Same as top-level profile.json, for one person's root under people/<id>/.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "The owner, through skills/shopping-aggregator/scripts/init_config.py and later hand edits",
-      "consumer_or_final_deliverable": "skills/shopping-aggregator/scripts/verify_config.py, skills/shopping-aggregator/scripts/ledger.py and every shopping run (SKILL.md)",
-      "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
-      "retention_rule": {
-        "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
-        "class": "core"
-      }
-    },
-    {
-      "artifact_id": "person-registry",
-      "path_pattern": "people/*/registry.json",
-      "purpose": "Same as top-level registry.json, for one person's root under people/<id>/.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "The owner, through skills/shopping-aggregator/scripts/init_config.py and later hand edits",
-      "consumer_or_final_deliverable": "skills/shopping-aggregator/scripts/verify_config.py, tools/verify_matrix.py and the source routing in SKILL.md",
-      "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
-      "retention_rule": {
-        "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
-        "class": "core"
-      }
-    },
-    {
-      "artifact_id": "person-metadata",
-      "path_pattern": "people/*/README.md",
-      "purpose": "Same as top-level README.md, for one person's root under people/<id>/.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "skills/shopping-aggregator/scripts/init_config.py",
-      "consumer_or_final_deliverable": "The owner restoring or inspecting the root",
-      "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
-      "retention_rule": {
-        "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
-        "class": "core"
-      }
-    },
-    {
-      "artifact_id": "person-ignore",
-      "path_pattern": "people/*/.gitignore",
-      "purpose": "Same as top-level .gitignore, for one person's root under people/<id>/.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "skills/shopping-aggregator/scripts/init_config.py",
-      "consumer_or_final_deliverable": "git and the secrets check in skills/shopping-aggregator/scripts/verify_config.py",
-      "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
-      "retention_rule": {
-        "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
-        "class": "core"
-      }
-    },
-    {
-      "artifact_id": "person-marker",
-      "path_pattern": "people/*/.companion",
-      "purpose": "Same as top-level .companion, for one person's root under people/<id>/.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "skills/shopping-aggregator/scripts/init_config.py",
-      "consumer_or_final_deliverable": "fleet_guards.runtime.companion_resolver",
-      "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
-      "retention_rule": {
-        "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
-        "class": "core"
-      }
-    },
-    {
-      "artifact_id": "person-credentials",
-      "path_pattern": "people/*/secrets/**",
-      "purpose": "Same as top-level secrets/**, for one person's root under people/<id>/.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "The owner",
-      "consumer_or_final_deliverable": "MCP and REST tool setup per tools/<slug>/env.template; the external checkout tool reads billing-address.json",
-      "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
-      "retention_rule": {
-        "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
-        "class": "core"
-      }
-    },
-    {
-      "artifact_id": "person-templates",
-      "path_pattern": "people/*/tools/**",
-      "purpose": "Same as top-level tools/**, for one person's root under people/<id>/.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "The owner, from the registry setup steps in the config reference",
-      "consumer_or_final_deliverable": "Tool installation and the python-lib runner a registry entry names",
-      "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
-      "retention_rule": {
-        "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
-        "class": "core"
-      }
-    },
-    {
-      "artifact_id": "person-reference",
-      "path_pattern": "people/*/reference/**",
-      "purpose": "Same as top-level reference/**, for one person's root under people/<id>/.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "The owner",
-      "consumer_or_final_deliverable": "Shopping runs that price shipping through a forwarder",
-      "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
-      "retention_rule": {
-        "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
-        "class": "core"
-      }
-    },
-    {
-      "artifact_id": "person-observations",
-      "path_pattern": "people/*/data/metrics/live-runs.jsonl.d/*.jsonl",
-      "purpose": "Same as top-level data/metrics/live-runs.jsonl.d/*.jsonl, for one person's root under people/<id>/.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "skills/shopping-aggregator/scripts/ledger.py append live-runs",
-      "consumer_or_final_deliverable": "skills/shopping-aggregator/scripts/ledger.py check, skills/shopping-aggregator/scripts/verify_config.py and tools/refresh_priority.py",
-      "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
-      "retention_rule": {
-        "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
-        "class": "core"
-      }
-    },
-    {
-      "artifact_id": "person-purchases",
-      "path_pattern": "people/*/data/purchases.jsonl.d/*.jsonl",
-      "purpose": "Same as top-level data/purchases.jsonl.d/*.jsonl, for one person's root under people/<id>/.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "skills/shopping-aggregator/scripts/ledger.py append purchases",
-      "consumer_or_final_deliverable": "skills/shopping-aggregator/scripts/ledger.py check, skills/shopping-aggregator/scripts/verify_config.py and later runs that check reorders and subscriptions",
-      "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
-      "retention_rule": {
-        "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
-        "class": "core"
-      }
-    },
-    {
-      "artifact_id": "person-placeholders",
-      "path_pattern": "people/*/data/.gitkeep",
-      "purpose": "Same as top-level data/.gitkeep, for one person's root under people/<id>/.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "skills/shopping-aggregator/scripts/init_config.py",
-      "consumer_or_final_deliverable": "git",
-      "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
-      "retention_rule": {
-        "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
-        "class": "core"
-      }
-    },
-    {
-      "artifact_id": "person-unreconciled-legacy",
-      "path_pattern": "people/*/data/metrics/live-runs.legacy.jsonl",
-      "purpose": "Same as top-level data/metrics/live-runs.legacy.jsonl, for one person's root under people/<id>/.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "Manual reconciliation (config reference, Ledgers)",
-      "consumer_or_final_deliverable": "None at runtime; the owner during reconciliation",
-      "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
-      "retention_rule": {
-        "rule": "Retain only until unique observations and corrections are reconciled into the supported schema with a migration receipt. A frozen file is not automatically duplicate or permanently retained.",
-        "class": "core"
-      }
-    },
-    {
-      "artifact_id": "person-activity-cache",
-      "path_pattern": "people/*/data/cache/**",
-      "purpose": "Same as top-level data/cache/**, for one person's root under people/<id>/.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "tools/verify_matrix.py online run",
-      "consumer_or_final_deliverable": "tools/verify_matrix.py and tools/refresh_priority.py",
-      "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
-      "retention_rule": {
-        "rule": "Entries for removed repositories and entries older than seven days are discarded during an online matrix run. An inactive cache can be removed entirely and regenerated from its declared sources.",
-        "class": "rebuildable"
-      }
-    },
-    {
-      "artifact_id": "person-storage-receipts",
-      "path_pattern": "people/*/data/retention/*.json",
-      "purpose": "Same as top-level data/retention/*.json, for one person's root under people/<id>/.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "The operator running a storage review",
-      "consumer_or_final_deliverable": "The owner and later storage reviews",
-      "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
-      "retention_rule": {
-        "rule": "Keep current lossless/reconciliation receipts and unresolved decisions; do not use this directory as an indefinite raw-output archive.",
-        "class": "core"
-      }
-    },
-    {
-      "artifact_id": "people-navigation",
-      "path_pattern": "people/README.md",
-      "purpose": "Generated instructions for selecting a per-person root under people/.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "skills/shopping-aggregator/scripts/init_config.py",
-      "consumer_or_final_deliverable": "The owner switching between people",
-      "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
-      "retention_rule": {
-        "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
-        "class": "core"
-      }
-    },
-    {
-      "artifact_id": "person-people-navigation",
-      "path_pattern": "people/*/people/README.md",
-      "purpose": "Same as top-level people/README.md, for one person's root under people/<id>/.",
-      "schema": "skills/shopping-aggregator/reference/config.md",
-      "producer": "skills/shopping-aggregator/scripts/init_config.py",
-      "consumer_or_final_deliverable": "The owner switching between people",
-      "rebuild_or_restore": "Restore the PRIVATE companion revision; rerun only explicitly rebuildable producers.",
-      "retention_rule": {
-        "rule": "Retain current owner decisions and real observations. A newer quote can supersede freshness, but does not authorize deleting purchase or observation history.",
         "class": "core"
       }
     },
     {
       "artifact_id": "atomic-write-staging",
       "path_pattern": "data/.write-staging/*.tmp",
-      "purpose": "One exclusive temporary for the generic atomic DATA writer.",
-      "schema": "skills/shopping-aggregator/scripts/data_store.py",
-      "producer": "PrivateStore.atomic_writer",
-      "consumer_or_final_deliverable": "The independently admitted final artifact in this same PRIVATE worktree.",
-      "rebuild_or_restore": "Keep interrupted writes until recovery review; a completed replacement removes its own temporary.",
-      "retention_rule": {
-        "class": "rebuildable",
-        "rule": "Only the active transaction owns this staging file; retain on unresolved recovery and remove after successful replacement."
-      },
-      "persistence": "transient",
-      "transient_reason": "Exclusive staging bytes are published to an independently admitted durable destination before successful completion."
-    },
-    {
-      "artifact_id": "person-atomic-write-staging",
-      "path_pattern": "people/*/data/.write-staging/*.tmp",
       "purpose": "One exclusive temporary for the generic atomic DATA writer.",
       "schema": "skills/shopping-aggregator/scripts/data_store.py",
       "producer": "PrivateStore.atomic_writer",

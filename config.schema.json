@@ -1,0 +1,274 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:skill-config:shopping-aggregator",
+  "title": "Shopping-Aggregator Configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["profile", "registry"],
+  "properties": {
+    "profile": {"$ref": "#/$defs/profile"},
+    "registry": {"$ref": "#/$defs/registry"},
+    "forwarders": {
+      "type": "object",
+      "description": "Private parcel-forwarder rate tables, one file per forwarder, keyed by the forwarder name that profile /forwarders entries use.",
+      "additionalProperties": {"$ref": "#/$defs/forwarder_table"}
+    }
+  },
+  "x-config": {
+    "schema_version": 1,
+    "skill": "shopping-aggregator",
+    "discovery": {"env": "SHOPPING_AGGREGATOR_CONFIG", "sibling": "shopping-aggregator-config"},
+    "documents": {
+      "profile": {"artifact": "config-profile"},
+      "registry": {"artifact": "config-registry"},
+      "forwarders": {"artifact": "config-forwarders"}
+    },
+    "assets": {
+      "amazon_checkout_runner": {
+        "artifact": "config-amazon-checkout-runner", "format": "text", "required": false,
+        "description": "Owner-supplied script that drives Amazon checkout in a real browser when the automation browser is refused; used only when registry /tools lists it installed and the profile's amazon.com account allows agent checkout."
+      }
+    },
+    "secrets": {
+      "billing_address": {
+        "sources": ["artifact:secrets-billing-address"],
+        "description": "The address the payment card is registered at, read only by an external checkout tool; no script of this skill resolves it."
+      }
+    },
+    "env": {
+      "CLAUDE_MACHINE_ID": {"type": "string", "description": "This machine's fixed id; names its lane in each per-machine ledger. Ledger writes refuse while it is unset."},
+      "CLAUDE_MACHINE_ROLE": {"type": "string", "description": "secondary marks the machine that must not cause outside side effects; unset means primary."}
+    },
+    "checks": [
+      "skills/shopping-aggregator/scripts/config_schema.py:check_profile",
+      "skills/shopping-aggregator/scripts/config_schema.py:check_forwarders"
+    ],
+    "commands": {"cli": "skills/shopping-aggregator/scripts/config_cli.py"}
+  },
+  "$defs": {
+    "kebab": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "date": {"type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+    "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Who is buying: what changes a price or a route, never who the person is.",
+      "x-doc": "A profile holds no street address, phone number, email address, date of birth, card, account or routing number, credential, balance, passport or license number. The cross-field check refuses such data by shape in every value and key, and refuses keys whose words label a credential or an identity number; it reports the field path, never the value.",
+      "required": ["profile_id", "label", "market", "ship_to", "purchase_defaults", "risk", "travel"],
+      "properties": {
+        "profile_id": {"$ref": "#/$defs/kebab", "x-scope": "per-user", "examples": ["buyer-a"],
+                       "description": "Stable id of this buyer; every purchase row carries it and every report header names it."},
+        "label": {"type": "string", "minLength": 1, "x-scope": "per-user", "examples": ["Synthetic buyer buyer-a"],
+                  "description": "Short label for reports, not a legal name."},
+        "market": {
+          "type": "object", "additionalProperties": false, "required": ["country", "currency", "locale"],
+          "description": "The buying market.",
+          "properties": {
+            "country": {"type": "string", "pattern": "^[A-Z]{2}$", "x-scope": "per-user", "examples": ["US"],
+                        "description": "ISO 3166-1 alpha-2 code; selects the domain set and the BigGo region."},
+            "currency": {"$ref": "#/$defs/currency", "x-scope": "per-user", "examples": ["USD"],
+                         "description": "ISO 4217 code the report converts into."},
+            "locale": {"type": "string", "pattern": "^[a-z]{2}-[A-Z]{2}$", "x-scope": "per-user", "examples": ["en-US"],
+                       "description": "Page language and number format, such as en-US."}
+          }
+        },
+        "ship_to": {
+          "type": "object", "additionalProperties": false, "required": ["zip", "effective_from"],
+          "description": "The destination; never a street address.",
+          "properties": {
+            "zip": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9 -]{1,9}$", "x-scope": "per-user", "examples": ["10001"],
+                    "description": "Postal code for store-zoned prices, local stock and tax; in a US market 12345 or 12345-6789."},
+            "state": {"type": ["string", "null"], "pattern": "^[A-Z0-9]{1,3}(-[A-Z0-9]{1,3})?$", "default": null, "x-scope": "per-user",
+                      "examples": ["NY"],
+                      "description": "Region code; in a US market the two-letter state, required there, which selects the row of data/us-sales-tax.json. Null means no region."},
+            "city": {"type": ["string", "null"], "minLength": 1, "default": null, "x-scope": "per-user", "examples": ["New York"],
+                     "description": "City for pickup and local-store reads; null means not given."},
+            "effective_from": {"$ref": "#/$defs/date", "x-scope": "per-user", "examples": ["2000-01-01"],
+                               "description": "Date this destination became current."}
+          }
+        },
+        "memberships": {
+          "type": "array", "default": [], "x-scope": "per-user", "items": {"$ref": "#/$defs/membership"},
+          "description": "Paid programs held; a member-only price counts only through one of these."
+        },
+        "not_held": {
+          "type": "array", "default": [], "x-scope": "per-user", "items": {"$ref": "#/$defs/kebab"}, "examples": [["example-club"]],
+          "description": "Programs confirmed not held, so member-only prices become conditional rows."
+        },
+        "store_credit": {
+          "type": "array", "default": [], "x-scope": "per-user", "items": {"$ref": "#/$defs/kebab"}, "examples": [["gift-card"]],
+          "description": "Kinds of stored value on the buyer's accounts, such as a gift card; never an amount."
+        },
+        "purchase_defaults": {
+          "type": "object", "additionalProperties": false, "required": ["subscriptions"],
+          "description": "The answers the guardrails leave to the buyer; an instruction in the conversation overrides them for one run.",
+          "properties": {
+            "subscriptions": {"type": "string", "enum": ["accept-fee-free", "ask", "decline"], "x-scope": "per-user", "examples": ["ask"],
+                              "description": "When the cheapest stack is a subscription cancellable without fee: buy it on announcement, ask first, or leave subscriptions out.",
+                              "x-doc": "It has no default so that nobody's commitment policy is chosen for them."},
+            "subscription_interval": {"type": "string", "pattern": "^(page-default|[1-9][0-9]{0,2}-(day|week|month)s?)$",
+                                      "default": "page-default", "x-scope": "per-user",
+                                      "description": "Interval used when the buyer names none: page-default (the page's own) or N-days, N-weeks, N-months."}
+          }
+        },
+        "risk": {
+          "type": "object", "additionalProperties": false,
+          "description": "Cutoffs for seller trust and research depth.",
+          "properties": {
+            "marketplace_min_rating_pct": {"type": "number", "minimum": 0, "maximum": 100, "default": 95, "x-scope": "per-user",
+                                           "description": "Lowest marketplace seller rating, in percent, that a ranked offer may have (SKILL.md Step 6)."},
+            "marketplace_min_ratings": {"type": "integer", "minimum": 0, "default": 500, "x-scope": "per-user",
+                                        "description": "Fewest seller ratings a ranked marketplace offer may have (SKILL.md Step 6)."},
+            "deep_depth_usd": {"type": "number", "minimum": 0, "default": 500, "x-scope": "per-user",
+                               "description": "Ticket size in USD that earns deep research depth (SKILL.md Step 2)."}
+          }
+        },
+        "accounts": {
+          "type": "array", "default": [], "x-scope": "per-user", "items": {"$ref": "#/$defs/account"},
+          "description": "Retailer accounts and who may submit an order there; a retailer without an entry is treated as owner-browser."
+        },
+        "home_stores": {
+          "type": "array", "default": [], "x-scope": "per-user", "items": {"$ref": "#/$defs/home_store"},
+          "description": "Store ids for zoned prices and pickup."
+        },
+        "travel": {
+          "type": "object", "additionalProperties": false,
+          "description": "Defaults for flights and hotels; a null field is asked for in the run.",
+          "properties": {
+            "home_airports": {"type": "array", "default": [], "x-scope": "per-user", "uniqueItems": true,
+                              "items": {"type": "string", "pattern": "^[A-Z]{3}$"}, "examples": [["JFK", "EWR"]],
+                              "description": "IATA codes of the airports a trip may start from."},
+            "cabin": {"type": ["string", "null"], "enum": ["economy", "premium-economy", "business", "first", null], "default": null,
+                      "x-scope": "per-user", "description": "Default cabin; null means ask."},
+            "checked_bags": {"type": ["integer", "null"], "minimum": 0, "default": null, "x-scope": "per-user",
+                             "description": "Checked bags priced into a fare; null means ask."},
+            "payment_currency": {"type": ["string", "null"], "pattern": "^[A-Z]{3}$", "default": null, "x-scope": "per-user",
+                                 "description": "ISO 4217 currency the traveler pays in; null means the market currency."},
+            "hotel_adults": {"type": ["integer", "null"], "minimum": 0, "default": null, "x-scope": "per-user",
+                             "description": "Adults per hotel room; null means ask."}
+          }
+        },
+        "off_limits": {
+          "type": "array", "default": [], "x-scope": "per-user", "items": {"$ref": "#/$defs/kebab"}, "examples": [["example-social-market"]],
+          "description": "Platforms the agent must not automate while logged in."
+        },
+        "forwarders": {
+          "type": "array", "default": [], "x-scope": "per-user", "items": {"$ref": "#/$defs/forwarder"},
+          "description": "Parcel forwarders the buyer uses; each needs a rate table in config/forwarders/<name>.json."
+        },
+        "preferences": {
+          "type": "object", "default": {}, "x-scope": "per-user",
+          "additionalProperties": {"type": "string", "minLength": 1}, "examples": [{"example-category": "Synthetic preference text."}],
+          "description": "Buying preferences (sizes, scent, firmness) in words, keyed by a kebab-case category of at most 40 characters; a bare date is refused."
+        }
+      }
+    },
+    "membership": {
+      "type": "object", "additionalProperties": false, "required": ["program", "confirmed_on"],
+      "description": "One paid program.",
+      "properties": {
+        "program": {"$ref": "#/$defs/kebab", "x-scope": "per-user", "examples": ["example-club"], "description": "Program id."},
+        "tier": {"type": ["string", "null"], "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "default": null, "x-scope": "per-user",
+                 "description": "Tier id; null when the program has one tier."},
+        "perks": {"type": "array", "default": [], "x-scope": "per-user", "items": {"$ref": "#/$defs/kebab"},
+                  "examples": [["free-shipping", "member-price"]], "description": "Perk ids such as free-shipping, member-price or cash-back."},
+        "cash_back_pct": {"type": ["number", "null"], "minimum": 0, "maximum": 100, "default": null, "x-scope": "per-user",
+                          "description": "Cash-back rate in percent; null when none."},
+        "confirmed_on": {"$ref": "#/$defs/date", "x-scope": "per-user", "examples": ["2000-01-01"],
+                         "description": "Date the membership was last confirmed; a report relying on an older one says so."}
+      }
+    },
+    "account": {
+      "type": "object", "additionalProperties": false, "required": ["retailer", "checkout"],
+      "description": "One retailer account; it applies to exactly that host.",
+      "properties": {
+        "retailer": {"type": "string", "pattern": "^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$", "x-scope": "per-user",
+                     "examples": ["example-retailer.com"], "description": "Lowercase retailer host, such as example.com."},
+        "checkout": {"type": "string", "enum": ["agent", "owner-browser", "none"], "x-scope": "per-user", "examples": ["owner-browser"],
+                     "description": "Who may submit an order: agent (after an explicit instruction), owner-browser (the agent prepares the cart) or none."},
+        "session": {"type": ["string", "null"], "pattern": "^[a-z0-9-]+:[a-z0-9-]+$", "default": null, "x-scope": "per-user",
+                    "examples": ["session-store:example"],
+                    "description": "Session-store group as <store>:<group>; cookies stay in that store and never enter the companion."},
+        "identity": {"type": ["string", "null"], "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "default": null, "x-scope": "per-user",
+                     "description": "Label for which of the person's identities owns the account, never the address itself."}
+      }
+    },
+    "home_store": {
+      "type": "object", "additionalProperties": false, "required": ["retailer", "store"],
+      "description": "One store id.",
+      "properties": {
+        "retailer": {"type": "string", "minLength": 1, "x-scope": "per-user", "examples": ["example-retailer.com"], "description": "Retailer host."},
+        "store": {"type": "string", "minLength": 1, "x-scope": "per-user", "examples": ["store-0001"], "description": "The retailer's store id."}
+      }
+    },
+    "forwarder": {
+      "type": "object", "additionalProperties": false, "required": ["name"],
+      "description": "One parcel forwarder.",
+      "properties": {
+        "name": {"$ref": "#/$defs/kebab", "x-scope": "per-user", "examples": ["example-forwarder"],
+                 "description": "Forwarder name; its rate table is config/forwarders/<name>.json."},
+        "zone": {"type": ["string", "null"], "pattern": "^[A-Za-z0-9-]{1,10}$", "default": null, "x-scope": "per-user", "examples": ["1"],
+                 "description": "Zone of the ship-to ZIP in that table; it must be the zone whose prefixes contain the ZIP. Null means the run derives it."}
+      }
+    },
+    "registry": {
+      "type": "object", "additionalProperties": false,
+      "description": "Which optional sources this buyer has set up.",
+      "properties": {
+        "tools": {"type": "array", "default": [], "x-scope": "per-machine", "items": {"$ref": "#/$defs/tool"},
+                  "description": "Installed or tried sources (MCP servers, REST and python-lib tools); an absent tool is a coverage gap, not a guess."}
+      }
+    },
+    "tool": {
+      "type": "object", "additionalProperties": false, "required": ["slug", "installed"],
+      "description": "One source.",
+      "properties": {
+        "slug": {"$ref": "#/$defs/kebab", "x-scope": "per-machine", "examples": ["biggo-mcp"],
+                 "description": "Tool slug; per-tool templates live in tools/<slug>/ and credentials in secrets/<slug>.env."},
+        "installed": {"type": "boolean", "x-scope": "per-machine", "examples": [true], "description": "Whether the tool works on this machine."},
+        "transport": {"type": ["string", "null"], "enum": ["stdio", "http", "sse", "rest", "python-lib", null], "default": null,
+                      "x-scope": "per-machine", "examples": ["stdio"], "description": "How the tool is reached; null when not recorded."},
+        "notes": {"type": ["string", "null"], "default": null, "x-scope": "per-machine", "examples": ["Synthetic note."],
+                  "description": "Free text about setup or limits; never a credential."}
+      }
+    },
+    "forwarder_table": {
+      "type": "object", "additionalProperties": false,
+      "required": ["currency", "duty_inclusive", "zone_by", "zones", "classes", "source", "verified_date"],
+      "description": "One forwarder's rate table, in one shape for every forwarder so a landed-cost step reads any table the same way.",
+      "properties": {
+        "currency": {"$ref": "#/$defs/currency", "x-scope": "shared", "examples": ["USD"], "description": "ISO 4217 currency of every rate."},
+        "duty_inclusive": {"type": "boolean", "x-scope": "shared", "examples": [true],
+                           "description": "Duties and import taxes are inside the rate, so the duty table is not applied on top."},
+        "zone_by": {"type": "string", "enum": ["zip-first-digit"], "x-scope": "shared", "examples": ["zip-first-digit"],
+                    "description": "How a destination maps to a zone."},
+        "zones": {"type": "object", "x-scope": "shared",
+                  "additionalProperties": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[0-9]{1,5}$"}},
+                  "examples": [{"1": ["0", "1"], "2": ["2", "3", "4"]}],
+                  "description": "Zone id to the postal-code prefixes it covers; at least one zone."},
+        "classes": {"type": "object", "x-scope": "shared",
+                    "additionalProperties": {"type": "object", "additionalProperties": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/tier"}}},
+                    "examples": [{"general": {"1": [{"min_kg": 0, "max_kg": null, "rate_per_kg": 1.0}], "2": [{"min_kg": 0, "max_kg": null, "rate_per_kg": 1.5}]}}],
+                    "description": "Goods class (kebab-case) to zone id to weight tiers; every zone id must be one of zones."},
+        "volumetric_divisor_cm": {"type": ["number", "null"], "exclusiveMinimum": 0, "default": null, "x-scope": "shared",
+                                  "description": "Volumetric weight = L x W x H (cm) / divisor, billing the larger weight; null when the table has none."},
+        "min_billable_kg": {"type": ["number", "null"], "exclusiveMinimum": 0, "default": null, "x-scope": "shared",
+                            "description": "Smallest billable weight; null when none."},
+        "notes": {"type": ["string", "null"], "default": null, "x-scope": "shared", "description": "Surcharges, transit time, liability."},
+        "source": {"type": "string", "minLength": 1, "x-scope": "shared", "examples": ["Synthetic example generated by tools/make_fixtures.py"],
+                   "description": "Where the table came from."},
+        "verified_date": {"$ref": "#/$defs/date", "x-scope": "shared", "examples": ["2000-01-01"],
+                          "description": "When the table was last confirmed."}
+      }
+    },
+    "tier": {
+      "type": "object", "additionalProperties": false, "required": ["min_kg", "max_kg", "rate_per_kg"],
+      "description": "One weight tier.",
+      "properties": {
+        "min_kg": {"type": "number", "minimum": 0, "x-scope": "shared", "description": "Lowest weight of the tier."},
+        "max_kg": {"type": ["number", "null"], "minimum": 0, "x-scope": "shared", "description": "Highest weight; null for the open top tier."},
+        "rate_per_kg": {"type": "number", "minimum": 0, "x-scope": "shared", "description": "Rate per kilogram in the table's currency."}
+      }
+    }
+  }
+}

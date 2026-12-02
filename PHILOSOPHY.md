@@ -108,9 +108,9 @@ that a profile field could switch off.
 ### Buyer Facts Have One Private Home
 
 **Rule.** A buyer's standing facts live only in the fields
-[the config schema](skills/shopping-aggregator/reference/config.md) defines, in a config root
-inside a private companion repository. Run observations and order actions go through
-`scripts/ledger.py` to that root, with no fallback into this repository. A profile never holds
+[the config schema](CONFIG.md) defines, in the buyer's private companion repository. Run
+observations and order actions go through `scripts/ledger.py` to that companion, with no
+fallback into this repository. A profile never holds
 identity, contact or payment data.
 
 **Why.** Copies kept in agent memory, script defaults or notes escape validation and do not move
@@ -118,7 +118,7 @@ when the buyer changes, so one person's order could be filed under another's pro
 fallback path would publish what someone bought and where it ships.
 
 **Rejects.** Script defaults for buyer facts; writing observations into the repository when no
-config root resolves (the run reports them in its reply instead).
+companion resolves (the run reports them in its reply instead).
 
 ### Load Only What a Step Needs
 

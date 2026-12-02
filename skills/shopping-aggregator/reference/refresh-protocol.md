@@ -163,8 +163,8 @@ refresh material at all.
 ## Feedback loop
 
 The skill writes each source outcome and in-scope channel gap to the **private** `live-runs.jsonl` during real runs
-(see SKILL.md Step 7), through `scripts/ledger.py`, at `<config root>/data/metrics/live-runs.jsonl.d/<machine id>.jsonl` (one lane per machine)
-([config](config.md)). That file is DATA in the verified PRIVATE versioned companion, because its
+(see SKILL.md Step 7), through `scripts/ledger.py`, at `<companion>/data/metrics/live-runs.jsonl.d/<machine id>.jsonl` (one lane per machine)
+([ledgers](ledgers.md)). That file is DATA in the verified PRIVATE versioned companion, because its
 lines record what a real person priced and where it shipped. The repo ships the shape only (`metrics/live-runs.jsonl.example`).
 
 Every `outcome: coverage_gap` record MUST include `gap_reason`, with exactly one of:

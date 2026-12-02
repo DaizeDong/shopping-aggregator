@@ -28,8 +28,8 @@ REFERENCE_SKUS = {
 SYNTHETIC_ZIP = "10001"
 
 SKILL_DIR = os.path.join("skills", "shopping-aggregator")
-CONFIG_DIR = os.path.join(SKILL_DIR, "config")
 LIVE_RUNS = os.path.join(SKILL_DIR, "metrics", "live-runs.jsonl.example")
+PURCHASES = os.path.join(SKILL_DIR, "metrics", "purchases.jsonl.example")
 FLIGHT_QUOTE = os.path.join(SKILL_DIR, "scripts", "flight-quote-fixture.json")
 
 
@@ -52,9 +52,8 @@ def render_live_run_examples():
 
 
 def profile_example(profile_id="buyer-a", zip_code=SYNTHETIC_ZIP):
-    """A complete, conforming synthetic profile."""
+    """A complete synthetic config/profile.json that validates against config.schema.json."""
     return {
-        "schema_version": 1,
         "profile_id": profile_id,
         "label": "Synthetic buyer %s" % profile_id,
         "market": {"country": "US", "currency": "USD", "locale": "en-US"},
@@ -77,18 +76,17 @@ def profile_example(profile_id="buyer-a", zip_code=SYNTHETIC_ZIP):
         "travel": {"home_airports": ["AAA", "AAB"], "cabin": "economy", "checked_bags": 1,
                    "payment_currency": "USD", "hotel_adults": 2},
         "off_limits": ["example-social-market"],
-        "forwarders": [{"name": "example-forwarder", "zone": "1", "duty_inclusive": True,
-                        "rate_table": "reference/forwarder-example-forwarder.json"}],
+        "forwarders": [{"name": "example-forwarder", "zone": "1"}],
         "preferences": {"example-category": "Synthetic preference text."},
     }
 
 
 def registry_example():
-    return {"schema_version": 1, "skill": "shopping-aggregator", "tools": [
+    return {"tools": [
         {"slug": "playwright-mcp", "installed": True, "transport": "stdio",
          "notes": "Browser reads; checkout may need a non-automation browser."},
         {"slug": "biggo-mcp", "installed": True, "transport": "stdio",
-         "notes": "Region must match profile.market.country."},
+         "notes": "Region must match profile /market/country."},
         {"slug": "keepa", "installed": False, "transport": "rest"},
     ]}
 
@@ -115,14 +113,12 @@ def purchase_examples(profile_id="buyer-a"):
     ]
 
 
-def forwarder_table_example(name="example-forwarder"):
-    """A synthetic forwarder rate table; the example profile's rate_table points at this shape."""
+def forwarder_table_example():
+    """A synthetic config/forwarders/<name>.json; the example profile's forwarder has this shape."""
     def tiers(base):
         return [{"min_kg": 1, "max_kg": 10, "rate_per_kg": base},
                 {"min_kg": 10, "max_kg": None, "rate_per_kg": base - 2}]
     return {
-        "schema_version": 1,
-        "name": name,
         "currency": "USD",
         "duty_inclusive": True,
         "zone_by": "zip-first-digit",
@@ -138,14 +134,15 @@ def forwarder_table_example(name="example-forwarder"):
 
 
 def render_config_examples():
-    """Basename -> text for every config example, in a fixed order."""
+    """Repository path -> text for each config document example (the names skill-smith's conformance
+    check validates against the stored schema) and the purchases ledger example."""
+    def dump(value):
+        return json.dumps(value, indent=2, ensure_ascii=False) + "\n"
     return {
-        "profile.json.example": json.dumps(profile_example(), indent=2, ensure_ascii=False) + "\n",
-        "forwarder-table.json.example": json.dumps(forwarder_table_example(), indent=2,
-                                                   ensure_ascii=False) + "\n",
-        "registry.json.example": json.dumps(registry_example(), indent=2, ensure_ascii=False) + "\n",
-        "purchases.jsonl.example": "".join(json.dumps(row, ensure_ascii=False) + "\n"
-                                           for row in purchase_examples()),
+        "profile.json.example": dump(profile_example()),
+        "registry.json.example": dump(registry_example()),
+        "forwarders.json.example": dump(forwarder_table_example()),
+        PURCHASES: "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in purchase_examples()),
     }
 
 
@@ -174,7 +171,7 @@ def main():
     a = ap.parse_args()
     files = {LIVE_RUNS: render_live_run_examples(),
              FLIGHT_QUOTE: json.dumps(flight_quote(), indent=2) + "\n"}
-    files.update({os.path.join(CONFIG_DIR, name): text for name, text in render_config_examples().items()})
+    files.update(render_config_examples())
     for rel, text in files.items():
         write(os.path.join(a.out, os.path.basename(rel)) if a.out else os.path.join(repo_root(), rel), text)
     print("make_fixtures: wrote %d fixture(s)" % len(files))

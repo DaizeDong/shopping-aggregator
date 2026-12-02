@@ -3,8 +3,13 @@
 Compare consumer purchases by what you would actually pay at checkout, with every price
 read live, dated and verified, and buy on your explicit instruction.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Built with skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet?style=flat)](https://github.com/DaizeDong/skill-smith)
+<!-- generated:badges -->
+[![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
+[![Version: v1.0.1](https://img.shields.io/badge/Version-v1.0.1-blue)](CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![Config Schema: v1](https://img.shields.io/badge/Config%20Schema-v1-informational)](CONFIG.md)
+[![Built with: skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet)](https://github.com/DaizeDong/skill-smith)
+<!-- /generated:badges -->
 
 ## What It Is
 
@@ -18,11 +23,11 @@ adds the shopping layer: matching the exact variant, ranking by landed cost afte
 discounts, grading seller and evidence, testing coupons in the cart, and listing every
 channel it could not reach.
 
-Each buyer's market, memberships and checkout permissions live in a config root in a
-PRIVATE companion repository, so the same skill can buy for several people without mixing
-their profiles or ledgers. The workflow and its guardrails are in
-[SKILL.md](skills/shopping-aggregator/SKILL.md); the config schema is in
-[config.md](skills/shopping-aggregator/reference/config.md).
+Each buyer's market, memberships and checkout permissions live in a PRIVATE companion
+repository, so the same skill can buy for several people without mixing their profiles or
+ledgers. The workflow and its guardrails are in
+[SKILL.md](skills/shopping-aggregator/SKILL.md); every setting, its default and how to set it
+are in [CONFIG.md](CONFIG.md), generated from [config.schema.json](config.schema.json).
 
 It is not:
 
@@ -41,15 +46,18 @@ It is not:
 /plugin install github:DaizeDong/shopping-aggregator
 ```
 
-The skill's scripts need the `fleet_guards` package from a local fleet-guards checkout:
+The skill's scripts need `jsonschema>=4.17` and the `fleet_guards` package from a local
+fleet-guards checkout. Create an empty PRIVATE repository for your companion, clone it, then:
 
 ```bash
+pip install "jsonschema>=4.17"
 pip install -e "$(git config --get fleet.guards)"
-python skills/shopping-aggregator/scripts/init_config.py      # finds the companion; otherwise pass --out <dir>
-python skills/shopping-aggregator/scripts/verify_config.py    # NOT READY until the profile is filled
+python skills/shopping-aggregator/scripts/config_cli.py init --config-dir <clone>
+python skills/shopping-aggregator/scripts/config_cli.py doctor --config-dir <clone>  # lists each value to set
+python skills/shopping-aggregator/scripts/verify_config.py --config-dir <clone>   # READY once the profile is filled
 ```
 
-Without a config root the skill still compares prices and asks for the buyer facts it
+Without a companion the skill still compares prices and asks for the buyer facts it
 needs, but it never submits an order itself. The companion's layout is declared in
 [storage.contract.json](storage.contract.json).
 
@@ -66,6 +74,7 @@ needs, but it never submits an order itself. The companion's layout is declared 
 
 ## Documentation
 
+- [CONFIG.md](CONFIG.md)
 - [PHILOSOPHY.md](PHILOSOPHY.md)
 - [README_CN.md](README_CN.md)
 - [ROADMAP.md](ROADMAP.md)

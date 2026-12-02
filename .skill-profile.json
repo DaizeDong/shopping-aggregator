@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "selected": {
+    "README_CN.md": {
+      "why": "Chinese-facing: the skill covers Taobao, Tmall, JD, Pinduoduo and 海淘 for Chinese-speaking buyers"
+    },
+    "ROADMAP.md": {
+      "why": "committed public work"
+    }
+  },
+  "pending": {},
+  "declined": {}
+}

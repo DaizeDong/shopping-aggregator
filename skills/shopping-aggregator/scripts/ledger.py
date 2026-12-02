@@ -6,19 +6,19 @@
     python scripts/ledger.py append live-runs --row '{"domain": ...}'   (POSIX shells only)
     python scripts/ledger.py check [live-runs|purchases|all] [--config-dir <root>]
 
-Ledgers live in <config root>/data/: metrics/live-runs.jsonl.d/ (what a run observed about sources)
+Ledgers live in <companion>/data/: metrics/live-runs.jsonl.d/ (what a run observed about sources)
 and purchases.jsonl.d/ (every order action taken on the buyer's instruction). Each is a directory
 of per-machine lanes: a write appends to <ledger>.d/<CLAUDE_MACHINE_ID>.jsonl (an unset id refuses
-the write; there is no default lane) and check reads every lane. The root is selected
-exactly as the doctor selects it (--config-dir, SHOPPING_AGGREGATOR_CONFIG, then the
-fleet_guards resolver), and the write is refused when the environment would send the tools/ commands to
-a different root (scripts/config_selection.py). Environment variables do not survive between an
+the write; there is no default lane) and check reads every lane. The companion is selected
+exactly as the loader selects it (--config-dir, SHOPPING_AGGREGATOR_CONFIG, then the proven sibling;
+scripts/skill_config.py), and the write is refused when the environment would send the tools/
+commands to a different companion (scripts/config_selection.py). Environment variables do not survive between an
 agent's tool calls, so a run that is not about the default root passes the same --config-dir to
 every command.
 
 Reading degrades; writing fails closed. A row is validated against scripts/config_schema.py before
 anything is opened, and the writer refuses even what the checker only warns about. A purchase row
-must name the selected root's profile_id itself: the writer never fills it in, because a default
+must name the selected companion's profile /profile_id itself: the writer never fills it in, because a default
 would file one person's order under whichever root happened to be selected. Writes go through
 scripts/data_store.py, which keeps the destination inside the root's data/ in a separate
 versioned companion outside this repository (path checks only, no runtime visibility proof) and
@@ -39,14 +39,13 @@ import subprocess
 import sys
 import time
 
-from config_runtime import ConfigRuntime
 from machine_role import machine_id
 
 REPO = Path(__file__).resolve().parents[3]
-from config_schema import (live_run_problems, load_strict_json, loads_strict,  # noqa: E402
-                           profile_id_of, profile_problems, purchase_problems)
-from config_selection import environment_problem, selection_checks  # noqa: E402
+from config_schema import live_run_problems, loads_strict, purchase_problems  # noqa: E402
+from config_selection import load, selection_checks  # noqa: E402
 from data_store import StorageError, prepare_store  # noqa: E402
+import skill_config  # noqa: E402
 
 LEDGERS = {
     "live-runs": (Path("metrics") / "live-runs.jsonl.d", live_run_problems),
@@ -146,37 +145,25 @@ def git_dir_of(root):
     return Path(result.stdout.strip())
 
 
-def selected_root(config_dir, require=True):
-    problem = environment_problem()
-    if problem:
-        raise StorageError(problem)
-    runtime = ConfigRuntime(None)
-    root, how = runtime.discover(config_dir)
-    if not root:
-        if require:
-            raise StorageError("No config root: run scripts/init_config.py or pass --config-dir")
-        return None, None, runtime
-    return Path(root), how, runtime
+def selected(config_dir):
+    """(root, source, profile_id) of the loaded companion; raises StorageError when it does not load."""
+    try:
+        cfg = load(config_dir)
+    except skill_config.ConfigProblem as exc:
+        raise StorageError(str(exc)) from None
+    return cfg.root, cfg.source, cfg.get("profile", "/profile_id")
 
 
-def checked_data_dir(root, how, runtime):
+def checked_data_dir(root, source):
     data_dir = root / "data"
     if not data_dir.is_dir():
-        raise StorageError("The selected root has no data/ directory; it is not a config root (reference/config.md)")
-    for name, ok, detail in selection_checks(root, how, runtime.resolver.resolve_data_dir):
+        raise StorageError("The selected companion has no data/ directory")
+    from fleet_guards.runtime import companion_resolver
+    resolver = companion_resolver(source_root=REPO)
+    for name, ok, detail in selection_checks(root, source, resolver.resolve_data_dir):
         if not ok:
             raise StorageError("%s: %s" % (name, detail))
     return data_dir
-
-
-def root_profile_id(root):
-    try:
-        data = load_strict_json(root / "profile.json")
-    except (OSError, ValueError, RecursionError) as exc:
-        raise StorageError("profile.json is missing or unreadable in the selected root") from exc
-    if profile_problems(data):
-        raise StorageError("profile.json does not conform; run scripts/verify_config.py")
-    return profile_id_of(data)
 
 
 def read_row(row_text, row_file):
@@ -214,31 +201,31 @@ def append(kind, row, config_dir):
     problems = validate(row)
     if problems:
         raise Refused("row does not conform: " + "; ".join("%s %s" % (p[-2], p[-1]) for p in problems))
-    root, how, runtime = selected_root(config_dir)
-    if kind == "purchases" and row["profile_id"] != root_profile_id(root):
-        raise Refused("the row's profile_id is not the selected root's; select that person's root "
-                      "with --config-dir")
+    root, how, profile_id = selected(config_dir)
+    if kind == "purchases" and row["profile_id"] != profile_id:
+        raise Refused("the row's profile_id is not the selected companion's; select that person's "
+                      "companion with --config-dir")
     relative = lanes / (machine_id() + ".jsonl")
-    store = prepare_store(base=checked_data_dir(root, how, runtime))
+    store = prepare_store(base=checked_data_dir(root, how))
     target = store.output_path(relative)
     with LedgerLock(target, git_dir_of(root)):
         existing = target.read_bytes() if target.is_file() else b""
         if existing and not existing.endswith(b"\n"):
             existing += b"\n"
         store.write_bytes(relative, existing + encode_row(row))
-    print("appended 1 %s row -> %s (root resolved via %s)" % (kind, target, how))
+    print("appended 1 %s row -> %s (companion resolved via %s)" % (kind, target, how))
 
 
 def check(kind, config_dir):
-    root, how, _ = selected_root(config_dir, require=False)
-    if root is None:
-        print("  no config root resolved: nothing to check (uninitialized)")
-        return 0
-    print("  resolved via %s -> %s" % (how, root))
     try:
-        profile_id = profile_id_of(load_strict_json(root / "profile.json"))
-    except (OSError, ValueError, RecursionError):
-        profile_id = None
+        cfg = load(config_dir)
+    except skill_config.Uninitialized:
+        print("  no companion resolved: nothing to check (uninitialized)")
+        return 0
+    except skill_config.ConfigProblem as exc:
+        raise StorageError(str(exc)) from None
+    root, profile_id = cfg.root, cfg.get("profile", "/profile_id")
+    print("  resolved via %s -> %s" % (cfg.source, root))
     failed = 0
     for name in (LEDGERS if kind == "all" else [kind]):
         lanes, validate = LEDGERS[name]
@@ -272,7 +259,7 @@ def check_lane(name, path, validate, profile_id):
         if name == "purchases" and isinstance(row, dict) and (profile_id is None
                                                                or row.get("profile_id") != profile_id):
             problems.append(("profile_id", "belongs to another config root" if profile_id else
-                             "ownership cannot be checked without a valid profile_id in profile.json"))
+                             "ownership cannot be checked without a valid profile /profile_id"))
         for problem in problems:
             print("  [FAIL] %s line %d %s: %s" % (label, number, problem[-2], problem[-1]))
         bad += bool(problems)
@@ -281,7 +268,7 @@ def check_lane(name, path, validate, profile_id):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Append to or check the run ledgers (reference/config.md).")
+    ap = argparse.ArgumentParser(description="Append to or check the run ledgers (reference/ledgers.md).")
     sub = ap.add_subparsers(dest="command", required=True)
     add = sub.add_parser("append")
     add.add_argument("ledger", choices=sorted(LEDGERS))

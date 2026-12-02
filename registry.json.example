@@ -1,6 +1,4 @@
 {
-  "schema_version": 1,
-  "skill": "shopping-aggregator",
   "tools": [
     {
       "slug": "playwright-mcp",
@@ -12,7 +10,7 @@
       "slug": "biggo-mcp",
       "installed": true,
       "transport": "stdio",
-      "notes": "Region must match profile.market.country."
+      "notes": "Region must match profile /market/country."
     },
     {
       "slug": "keepa",

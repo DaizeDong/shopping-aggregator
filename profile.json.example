@@ -1,5 +1,4 @@
 {
-  "schema_version": 1,
   "profile_id": "buyer-a",
   "label": "Synthetic buyer buyer-a",
   "market": {
@@ -81,9 +80,7 @@
   "forwarders": [
     {
       "name": "example-forwarder",
-      "zone": "1",
-      "duty_inclusive": true,
-      "rate_table": "reference/forwarder-example-forwarder.json"
+      "zone": "1"
     }
   ],
   "preferences": {

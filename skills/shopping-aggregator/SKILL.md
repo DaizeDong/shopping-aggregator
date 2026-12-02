@@ -35,7 +35,7 @@ Rental cars, rail, cruises and package tours need a separate workflow.
 
 Capture these fields before delegating; resolve material ambiguities with the user.
 
-Start from the buyer's config root ([config](reference/config.md)): run `python scripts/verify_config.py`, which prints the root it selected. For someone else, select their root (usually `<companion>/people/<id>/`) for the whole run, passing `--config-dir <root>` to every `scripts/` command because environment variables do not carry between tool calls. When the profile check passes, prefill from `profile.json` (market, ship-to, memberships, store credit, accounts, purchase defaults, risk, travel, `off_limits`, preferences) and ask only for what it leaves open; otherwise ask for every field below. An instruction in the conversation overrides the profile for this run only. Edit a profile only when its owner states a new fact, after `git -C <companion> pull --rebase`, then commit and push. Name the `profile_id` in the report header.
+Start from the buyer's companion ([CONFIG.md](../../CONFIG.md)): `python scripts/verify_config.py` prints the one it selected, and `python scripts/config_cli.py show` the effective configuration. For someone else, pass `--config-dir <their companion>` to every `scripts/` command of the run; environment variables do not carry between tool calls. When the configuration loads, prefill from the profile and ask only for what it leaves open or null; otherwise ask for every field below. An instruction in the conversation overrides the profile for this run only. Change a profile only when its owner states a new fact: `git -C <companion> pull --rebase`, `python scripts/config_cli.py set profile <pointer> <value>`, commit, push. Name the `profile_id` in the report header.
 
 | Field | Required detail |
 |---|---|
@@ -66,7 +66,7 @@ any hard cap. Quick is the default for a mainstream in-stock SKU in one region.
 |---|---|---|---|---|
 | quick | 3 | 1 | 1 | One mainstream SKU without history needs |
 | standard | 6 | 2 | 3 | Multiple retailers and material channel spread |
-| deep | 12 | 3 | 5 | Explicit comprehensive research or a purchase of at least `risk.deep_depth_usd` (default $500) |
+| deep | 12 | 3 | 5 | Explicit comprehensive research or a purchase of at least profile `/risk/deep_depth_usd` (default $500) |
 
 Declare the scope before collection and the achieved coverage (#12) in the
 report; a limited search cannot claim a market-wide minimum.
@@ -137,11 +137,11 @@ sticker plus shipping, tax and duty, less verified checkout discounts; delayed
 cashback is shown separately, never deducted. Every tax, duty, shipping and FX
 input cites a dated row from [sales tax](reference/data/us-sales-tax.json),
 [shipping](reference/data/shipping-baselines.json),
-[cross-border duty](reference/data/cross-border-duty.json), the profile's private
-forwarder table (`duty_inclusive: true` means no duty line on top) or
+[cross-border duty](reference/data/cross-border-duty.json), the private rate table of a
+forwarder the profile names (`duty_inclusive: true` means no duty line on top) or
 [FX sourcing](reference/data/fx-source-of-record.md), or is labelled `(assumed)`;
 an assumption cannot support an unqualified lowest-total claim. The tax row is the
-profile's `ship_to.state` unless the buyer names another destination. Confirm
+profile's `/ship_to/state` unless the buyer names another destination. Confirm
 current duty treatment and checkout charges live, never from a remembered
 threshold; without a verified FX rate keep the source currency and mark the
 conversion UNVERIFIED.
@@ -236,7 +236,7 @@ execution or source verification require evidence that the action occurred.
 
 ## Step 7: Keep real observations private
 
-Append each source outcome and every in-scope channel gap by piping one JSON row to `python scripts/ledger.py append live-runs --row-file - --config-dir <root>` ([config](reference/config.md#ledgers) defines the row and the per-machine lanes). Fix and re-append an invalid row; report any other refusal in the reply with the observations. Never write a row file or an observation into this repository: there is no public fallback.
+Append each source outcome and every in-scope channel gap by piping one JSON row to `python scripts/ledger.py append live-runs --row-file - --config-dir <companion>` ([ledgers](reference/ledgers.md) defines the row and the per-machine lanes). Fix and re-append an invalid row; report any other refusal in the reply with the observations. Never write a row file or an observation into this repository: there is no public fallback.
 A `coverage_gap` row carries the same typed `gap_reason` (#9) as the report;
 `detail` never replaces it. Never copy a real order, route, quote or verdict into
 public code or docs; examples are generated and synthetic.
