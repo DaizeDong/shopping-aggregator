@@ -3,8 +3,7 @@
     "TOOL: public code and generic documentation.",
     "FIXTURE: synthetic examples generated only by tools/make_fixtures.py.",
     "DATA: all real observations, purchases and caches live in the versioned PRIVATE companion, never in the public tool tree.",
-    "CONFIG.md and config.schema.json define the companion: config/ (profile.json, registry.json, forwarders/<name>.json), secrets/, tools/, data/ and people/<id>/. Real companions live only in the PRIVATE companion repository. The data entries are the real-file twins of the generated examples, which is where a copied real file would land; data_sealed lists the companion names that must never appear at this repository's root.",
-    "skills/shopping-aggregator/reference/config.md defines a config root: profile.json, registry.json, data/ and people/<id>/. Real roots live only in the PRIVATE companion. The data entries under skills/shopping-aggregator/config/ sit beside their generated examples, which is where a copied real file would land; data_sealed lists the config-root names that must never appear at this repository's root."
+    "CONFIG.md and config.schema.json define the companion: config/ (profile.json, registry.json, forwarders/<name>.json), secrets/, tools/, data/ and people/<id>/. Real companions live only in the PRIVATE companion repository. The data entries are the real-file twins of the generated examples, which is where a copied real file would land; data_sealed lists the companion names that must never appear at this repository's root."
   ],
   "data": [
     "skills/shopping-aggregator/metrics/live-runs.jsonl",
