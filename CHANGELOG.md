@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1] - 2026-12-02
+
+### Added
+
+- `PHILOSOPHY.md` states each principle behind the guardrails (landed-cost ranking, evidence fields, independent verification, visible degradation, forward-only matrix, delegation, buyer consent, private buyer facts, load budget) with its reason and the alternative it rejects; SKILL.md links it.
+- `ROADMAP.md` lists the committed public work: a refresh discovery log, synthetic demo runs, a positioning note and a troubleshooting guide.
+- `README_CN.md` is a short Chinese card pointing at the English README, and the README lists both documents.
+
 ## [1.0.0] - 2026-12-01
 
 Changes since `a96e044`; earlier history is in git.
