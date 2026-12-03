@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.0.1] - 2026-12-02
+
+### Added
+
+- `README_CN.md` is now a full Simplified Chinese README paired with `README.md`, with a language switcher at the top of both; `.skill-profile.json` records `creator_language: zh-CN`, and the badges, install command and docs list are rendered in both languages.
+
 ## [2.0.0] - 2026-12-02
 
 ### Changed
