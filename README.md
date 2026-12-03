@@ -1,5 +1,9 @@
 # shopping-aggregator
 
+<!-- generated:languages -->
+**English** | [简体中文](README_CN.md)
+<!-- /generated:languages -->
+
 Compare consumer purchases by what you would actually pay at checkout, with every price
 read live, dated and verified, and buy on your explicit instruction.
 
@@ -42,9 +46,11 @@ It is not:
 
 ## Install
 
+<!-- generated:install -->
 ```text
 /plugin install github:DaizeDong/shopping-aggregator
 ```
+<!-- /generated:install -->
 
 The skill's scripts need `jsonschema>=4.17` and the `fleet_guards` package from a local
 fleet-guards checkout. Create an empty PRIVATE repository for your companion, clone it, then:
@@ -74,10 +80,11 @@ needs, but it never submits an order itself. The companion's layout is declared 
 
 ## Documentation
 
+<!-- generated:docs -->
 - [CONFIG.md](CONFIG.md)
 - [PHILOSOPHY.md](PHILOSOPHY.md)
-- [README_CN.md](README_CN.md)
 - [ROADMAP.md](ROADMAP.md)
+<!-- /generated:docs -->
 
 ## Acknowledgements and Citation
 
