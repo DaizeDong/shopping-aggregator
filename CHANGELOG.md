@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.0.0] - 2026-12-04
+
+### Changed
+
+- **The companion is one tree, `layout.json`.** Every place the skill keeps something is a node with a description: config (`profile`, `registry`, `forwarders`, `amazon-checkout-runner`), secrets (`billing-address`, versioned; `tool-credentials`, machine-local), data (`observations`, `purchases`, `people`, `archive`) and the machine-local `activity-cache`. Code asks for a node and the tree decides the path, through `fleet_guards.runtime.layout`. `storage.contract.json` is gone.
+- **Companion schema 3.** `config_cli.py migrate` moves each ledger lane to `data/observations/<machine>.jsonl` or `data/purchases/<machine>.jsonl` (a lane not named by a machine id becomes the `legacy` lane), the unreconciled rows and storage receipts to `data/archive/`, and the checkout runner to `config/runners/amazon_buy.py`; it drops the placeholder files and `secrets/README.md` and writes the `.gitignore` from the layout. Pause writers, run `python skills/shopping-aggregator/scripts/config_cli.py migrate`, then `--apply`, regenerate the companion README and commit in the companion.
+- The activity cache of the online matrix check is machine-local instead of `data/cache/`, and atomic writes stage in the companion's git directory instead of `data/.write-staging/`.
+- `scripts/verify_config.py` fails on any companion file no node owns and probes the ignore rules node by node. The skill-config loader is regenerated at v2.
+
+### Removed
+
+- `SHOPPING_AGGREGATOR_DATA_DIR`: it stops every command while set; point `SHOPPING_AGGREGATOR_CONFIG` at the companion root.
+- Per-tool templates under the companion's `tools/`; the setup steps live in `reference/tools/<slug>.md`.
+
 ## [2.0.1] - 2026-12-02
 
 ### Added
