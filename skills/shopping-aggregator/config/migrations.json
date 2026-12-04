@@ -6,6 +6,21 @@
       "legacy_markers": ["profile.json", "registry.json"],
       "sources": ["profile.json", "registry.json", "reference/forwarder-*.json", "people/README.md"],
       "retire": ["/schema_version", "/skill", "/forwarders/*/rate_table", "/forwarders/*/duty_inclusive", "/name"]
+    },
+    {
+      "from": 1, "to": 2, "kind": "transform", "module": "0002_ledger_lanes.py",
+      "summary": "Move each per-machine ledger lane to data/observations/<machine>.jsonl or data/purchases/<machine>.jsonl; a lane not named by a machine id becomes the legacy lane",
+      "sources": ["data/metrics/live-runs.jsonl.d/*.jsonl", "data/purchases.jsonl.d/*.jsonl"]
+    },
+    {
+      "from": 2, "to": 3, "kind": "layout", "layout": "v3.json",
+      "summary": "Adopt layout.json: unreconciled rows and storage receipts move to data/archive/, the checkout runner to config/runners/, tool credentials to secrets/tools.env, the activity cache and write staging leave the companion, and placeholder files go",
+      "data_moves": [
+        {"from": "data/metrics/live-runs.legacy.jsonl", "to": "data/archive/observations-unreconciled.jsonl"},
+        {"from": "data/retention/storage-20261005.json", "to": "data/archive/storage-review-2026-10-05.json"},
+        {"from": "tools/amazon-checkout-runner/amazon_buy.py", "to": "config/runners/amazon_buy.py"}
+      ],
+      "data_deletes": ["data/.gitkeep", "secrets/.gitkeep", "secrets/README.md", "tools/.gitkeep"]
     }
   ]
 }

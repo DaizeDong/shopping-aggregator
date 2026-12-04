@@ -12,7 +12,7 @@ WHERE THE FILE LIVES (this used to be wrong, and the wrongness was the leak)
 live-runs.jsonl is DATA, not TOOL: every line is an observation from a REAL run, so the file
 accumulated which products got priced, which retailers got bought from, and which region they
 ship to. It was git-tracked in a public repo, and every content scan passed it — there is no
-email or phone in a domain slug. It now resolves from the PRIVATE data dir (fleet_guards companion resolver),
+email or phone in a domain slug. It now resolves to the PRIVATE companion's `observations` node (fleet_guards layout),
 and there is deliberately NO in-repo fallback: a fallback into the repo is not a convenience,
 it IS the leak. Uninitialized, this tool raises DataDirNotInitialized with instructions.
 
@@ -57,13 +57,9 @@ import sys
 # Sibling modules in this tools/ directory are imported by bare name.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "shopping-aggregator", "scripts"))
-try:
-    from fleet_guards.runtime import companion_resolver  # noqa: E402
-except ImportError as exc:
-    raise ImportError('fleet_guards is not installed; run: pip install -e "$(git config --get fleet.guards)"') from exc
-_RESOLVER = companion_resolver(source_root=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config_schema import loads_strict  # noqa: E402
 from config_selection import environment_problem  # noqa: E402
+from data_store import StorageError, companion_layout  # noqa: E402
 
 SKILL_SLUG = "shopping-aggregator"
 
@@ -73,26 +69,29 @@ class DataDirNotInitialized(RuntimeError):
 
 
 def _liveruns_file():
-    """The private live-runs.jsonl.d/ lane directory; never a path inside the repo (see the module docstring)."""
+    """The private `observations` lane directory; never a path inside the repo (see the module docstring)."""
     # A selection variable that is set but unusable would make the resolver fall through to the
     # next candidate, possibly another person's root. That is a misconfiguration, not an
     # uninitialized tool, so it stops the run instead of ranking someone else's observations.
     problem = environment_problem()
     if problem:
         raise SystemExit("refresh_priority: " + problem)
-    d = _RESOLVER.resolve_data_dir(SKILL_SLUG)
-    if d is None:
+    try:
+        lay = companion_layout()
+        root = lay.companion_root(required=False)
+    except StorageError as exc:
+        raise SystemExit("refresh_priority: %s" % exc) from None
+    if root is None:
         raise DataDirNotInitialized(
             "shopping-aggregator has no private data directory, so there are no live-run\n"
             "observations to rank. A freshly cloned public skill is SUPPOSED to look like this:\n"
             "it ships as an uninitialized tool, carrying the schema and none of the contents.\n"
             "Clone your PRIVATE shopping-aggregator-config companion, then set\n"
-            "SHOPPING_AGGREGATOR_CONFIG to its directory (or set\n"
-            "SHOPPING_AGGREGATOR_DATA_DIR to its data directory).\n"
+            "SHOPPING_AGGREGATOR_CONFIG to its directory.\n"
             "The shape you are expected to produce is published in the repo as\n"
             "skills/shopping-aggregator/metrics/live-runs.jsonl.example."
         )
-    return os.path.join(str(d), "metrics", "live-runs.jsonl.d")
+    return os.path.dirname(lay.path("observations", machine="legacy"))
 
 
 class _LazyPath:
@@ -264,8 +263,8 @@ def main(argv=None):
         description="Rank shopping sources by refresh priority from live-runs.jsonl."
     )
     ap.add_argument("--file", default=DEFAULT_LIVERUNS,
-                    help="A live-runs JSONL file or a lane directory (default: the PRIVATE data dir's "
-                         "metrics/live-runs.jsonl.d/, every machine's lane merged; "
+                    help="A live-runs JSONL file or a lane directory (default: the PRIVATE companion's "
+                         "observations node, every machine's lane merged; "
                          "real-run output never lives in the repo).")
     ap.add_argument("--by", choices=("source", "domain"), default="source",
                     help="Aggregate by source (default) or by domain.")

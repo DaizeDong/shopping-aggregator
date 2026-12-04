@@ -1,15 +1,16 @@
 """Which companion a run uses, and whether every command lands in the same one.
 
 scripts/ commands take --config-dir and load the configuration through scripts/skill_config.py;
-tools/ commands follow only the environment through the installed resolver
-(fleet_guards.runtime.companion_resolver), in which SHOPPING_AGGREGATOR_DATA_DIR outranks
-SHOPPING_AGGREGATOR_CONFIG. Two rules keep them together, and both come from this one module so the
-doctor, the ledger writer and the tools cannot disagree:
+tools/ commands follow only the environment, through the companion layout
+(fleet_guards.runtime.layout: SHOPPING_AGGREGATOR_CONFIG, then the proven sibling). Two rules keep
+them together, and both come from this one module so the doctor, the ledger writer and the tools
+cannot disagree:
 
-1. A selection variable that is set must be usable. The resolver skips an empty value and carries
-   on to the next candidate, which can be another person's companion. A Windows path pasted
-   unquoted into Git Bash loses its backslashes and becomes exactly such a path. So a
-   set-but-empty or set-but-missing variable is an error for every command.
+1. A selection variable that is set must be usable. Discovery skips an empty value and carries on
+   to the next candidate, which can be another person's companion. A Windows path pasted unquoted
+   into Git Bash loses its backslashes and becomes exactly such a path. So a set-but-empty or
+   set-but-missing variable is an error for every command, and the retired
+   SHOPPING_AGGREGATOR_DATA_DIR is an error whenever it is set.
 2. Whatever selects the companion for a scripts/ command, the environment must select the same one
    for the tools/ commands that run beside it.
 """
@@ -18,23 +19,23 @@ from pathlib import Path
 
 SKILL = "shopping-aggregator"
 PREFIX = "SHOPPING_AGGREGATOR"
-DATA_DIR = PREFIX + "_DATA_DIR"
+RETIRED = PREFIX + "_DATA_DIR"
 CONFIG = PREFIX + "_CONFIG"
-SELECTION_VARIABLES = (DATA_DIR, CONFIG)
 
 
 def environment_problem(environ=None):
     """A message for a selection variable that is set but empty or not a directory, else None."""
     environ = os.environ if environ is None else environ
-    for name in SELECTION_VARIABLES:
-        value = environ.get(name)
-        if value is None:
-            continue
-        if not value.strip():
-            return "%s is set but empty; unset it or point it at a companion" % name
-        if not Path(value).expanduser().is_dir():
-            return ("%s is set but is not an existing directory; check the path (quote Windows paths "
-                    "or use forward slashes)" % name)
+    if environ.get(RETIRED) is not None:
+        return "%s is retired; unset it and set %s to the companion root instead" % (RETIRED, CONFIG)
+    value = environ.get(CONFIG)
+    if value is None:
+        return None
+    if not value.strip():
+        return "%s is set but empty; unset it or point it at a companion" % CONFIG
+    if not Path(value).expanduser().is_dir():
+        return ("%s is set but is not an existing directory; check the path (quote Windows paths "
+                "or use forward slashes)" % CONFIG)
     return None
 
 
@@ -58,32 +59,26 @@ def same_path(left, right):
             == os.path.normcase(str(Path(right).expanduser().resolve())))
 
 
-def selection_checks(root, source, resolve_data_dir, environ=None):
+def selection_checks(root, source, environ=None):
     """(name, ok, detail) triples proving that scripts/ and tools/ commands share `root`.
 
-    `source` is the loader's: explicit, env, data-env or sibling.
+    `source` is the loader's: explicit, env or sibling.
     """
     environ = os.environ if environ is None else environ
     problem = environment_problem(environ)
     checks = [("selection variables are usable", problem is None, problem or "")]
-    data_override = environ.get(DATA_DIR)
-    if data_override is not None and data_override.strip():
-        checks.append(("%s is the selected companion's data/" % DATA_DIR,
-                       same_path(data_override, Path(root) / "data"),
-                       "unset it or set it to <companion>/data; the cache, refresh_priority "
-                       "and verify_matrix follow it"))
     if source == "explicit":
         value = environ.get(CONFIG)
         if value is not None and value.strip():
             checks.append(("%s agrees with --config-dir" % CONFIG, same_path(value, root),
                            "the tools that follow the environment would use another companion; "
                            "unset it or point it here"))
-    else:
+    elif problem is None:
         try:
-            resolved = resolve_data_dir(SKILL)
-            detail = "the resolver's data dir is not this companion's data/"
-        except Exception as exc:  # a resolver refusal is reported, never fallen through
-            resolved, detail = None, str(exc).splitlines()[0]
-        checks.append(("resolver data dir is the companion's data/",
-                       resolved is not None and same_path(resolved, Path(root) / "data"), detail))
+            from data_store import companion_layout
+            found = companion_layout().companion_root(required=False)
+            detail = "the layout resolves another companion"
+        except Exception as exc:  # a refusal is reported, never fallen through
+            found, detail = None, str(exc).splitlines()[0]
+        checks.append(("the layout resolves this companion", found is not None and same_path(found, root), detail))
     return checks

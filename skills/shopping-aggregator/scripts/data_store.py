@@ -1,17 +1,17 @@
-"""Writer preflight for runtime DATA in the companion repository.
+"""Where runtime DATA goes: companion paths by layout.json address, and the atomic writer.
 
-Runtime writes carry no PRIVATE visibility proof. The destination is decided by companion
-resolution with no in-repository fallback, and a write is refused only by cheap path checks:
-the data directory must resolve and exist, sit in a versioned repository of its own outside this
-public tool tree (checked once, on that repository), and every destination must stay inside it,
-outside Git metadata and nested repositories, and free of filesystem aliases. Commit-time Guards hooks keep the companion's history out of public
-remotes.
+Code names a node (`observations`, `purchases`, `activity-cache`) and layout.json decides where it
+lives; fleet_guards.runtime.layout resolves it against the companion with no in-repository fallback.
+Runtime writes carry no PRIVATE visibility proof. A companion write is refused only by cheap path
+checks: the companion is a versioned repository of its own outside this public tool tree, and the
+destination stays inside it, outside Git metadata and nested repositories, and free of filesystem
+aliases. Commit-time Guards hooks keep the companion's history out of public remotes.
 """
 from contextlib import contextmanager
-from functools import lru_cache
 import os
 from pathlib import Path
 import stat
+import subprocess
 import uuid
 
 TOOL_ROOT = Path(__file__).resolve().parents[3]
@@ -22,26 +22,24 @@ class StorageError(RuntimeError):
     """No companion output location could be established."""
 
 
-@lru_cache(maxsize=None)
-def _resolver():
-    try:
-        from fleet_guards.runtime import companion_resolver
-    except ImportError as exc:
-        raise ImportError('fleet_guards is not installed; run: pip install -e "$(git config --get fleet.guards)"') from exc
-    return companion_resolver(source_root=TOOL_ROOT)
+def companion_layout(config_dir=None):
+    """The compiled layout.json bound to the selected companion (--config-dir, the environment, the sibling).
 
-
-def resolve_base():
-    """Discover the data directory with the shared resolver.
-
-    A selection variable that is set but empty or missing would let the resolver fall through to
-    the next candidate, possibly another person's root, so it is refused before discovery.
+    A selection variable that is set but empty or missing would let discovery fall through to the
+    next candidate, possibly another person's companion, so it is refused first.
     """
     from config_selection import environment_problem
     problem = environment_problem()
     if problem:
         raise StorageError(problem)
-    return _resolver().resolve_data_dir(SKILL)
+    try:
+        from fleet_guards.runtime import layout
+    except ImportError as exc:
+        raise ImportError('fleet_guards is not installed; run: pip install -e "$(git config --get fleet.guards)"') from exc
+    try:
+        return layout(source_root=TOOL_ROOT, companion=config_dir)
+    except (ValueError, RuntimeError, OSError) as exc:
+        raise StorageError(str(exc)) from None
 
 
 def _plain_path(path):
@@ -74,70 +72,58 @@ def companion_repository(path):
                        "git repository" % path)
 
 
-class PrivateStore:
-    def __init__(self, base, repository):
-        self.base = base
-        self.repository = repository
+def git_dir_of(root):
+    """The absolute git directory of the repository holding `root`."""
+    env = {key: value for key, value in os.environ.items() if not key.upper().startswith("GIT_")}
+    result = subprocess.run(["git", "-C", str(root), "rev-parse", "--absolute-git-dir"],
+                            capture_output=True, text=True, timeout=60, env=env)
+    if result.returncode != 0 or not result.stdout.strip():
+        raise StorageError("The selected companion is not inside a git repository")
+    return Path(result.stdout.strip())
 
-    def _validate(self, requested):
-        path = Path(requested).expanduser().absolute()
-        _plain_path(path)
-        path = path.resolve()
-        if not path.is_relative_to(self.base):
-            raise StorageError("Runtime path escapes the companion data directory")
-        relative = path.relative_to(self.repository)
-        if any(part.casefold() == ".git" for part in relative.parts):
-            raise StorageError("Runtime paths cannot enter Git administration")
-        for parent in (path, *path.parents):
-            if parent == self.repository:
-                break
-            if os.path.lexists(parent / ".git"):
-                raise StorageError("Runtime paths cannot enter a nested repository")
-        return path
 
-    def output_path(self, relative):
-        """A checked destination below the data directory."""
-        return self._validate(self.base / relative)
+def checked_companion_path(path, root):
+    """`path` after the companion checks: inside `root`'s own repository, never in Git metadata,
+    a nested repository or behind an alias."""
+    repository = companion_repository(root)
+    path = Path(path).expanduser().absolute()
+    _plain_path(path)
+    path = path.resolve()
+    if not path.is_relative_to(repository):
+        raise StorageError("Runtime path escapes the companion")
+    if any(part.casefold() == ".git" for part in path.relative_to(repository).parts):
+        raise StorageError("Runtime paths cannot enter Git administration")
+    for parent in path.parents:
+        if parent == repository:
+            break
+        if os.path.lexists(parent / ".git"):
+            raise StorageError("Runtime paths cannot enter a nested repository")
+    return path
 
-    @contextmanager
-    def atomic_writer(self, relative, *, binary=False):
-        """Stage beside the data, then replace; a failed write preserves the old file."""
-        path = self.output_path(relative)
-        temporary = self.output_path(Path('.write-staging') / (uuid.uuid4().hex + '.tmp'))
-        path.parent.mkdir(parents=True, exist_ok=True)
-        temporary.parent.mkdir(parents=True, exist_ok=True)
-        options = {} if binary else {"encoding": "utf-8", "newline": "\n"}
-        # Failed publication retains staging bytes for the declared recovery review.
-        with temporary.open(mode='xb' if binary else 'x', **options) as stream:
+
+@contextmanager
+def atomic_writer(path, staging, *, binary=False):
+    """Stage in `staging` (same volume as `path`), then replace; a failed write keeps the old file."""
+    path, staging = Path(path), Path(staging)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    staging.mkdir(parents=True, exist_ok=True)
+    temporary = staging / (uuid.uuid4().hex + ".tmp")
+    options = {} if binary else {"encoding": "utf-8", "newline": "\n"}
+    try:
+        with temporary.open(mode="xb" if binary else "x", **options) as stream:
             opened = os.fstat(stream.fileno())
             if not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1:
-                raise StorageError('Atomic staging must be a single regular file')
+                raise StorageError("Atomic staging must be a single regular file")
             yield stream
             stream.flush()
             os.fsync(stream.fileno())
         temporary.replace(path)
+    finally:
+        if temporary.exists():
+            temporary.unlink()
 
-    def write_bytes(self, relative, contents):
-        with self.atomic_writer(relative, binary=True) as stream:
-            stream.write(contents)
 
-
-def prepare_store(base=None):
-    """Check storage before creating output.
-
-    `base` is an explicitly selected data directory (scripts/ledger.py passes <config root>/data for
-    the root the buyer selected). It gets exactly the same checks as a discovered one; omitting it
-    keeps the shared resolver as the only discovery path. Missing storage is an error with
-    initialization guidance; there is no fallback location.
-    """
-    if base is None:
-        try:
-            base = resolve_base()
-        except (OSError, RuntimeError) as exc:
-            raise StorageError("Cannot resolve companion storage; initialize the companion") from exc
-    if base is None or not Path(base).is_dir():
-        raise StorageError("Uninitialized: clone the shopping-aggregator-config companion, create data/, "
-                           "and configure SHOPPING_AGGREGATOR_CONFIG or SHOPPING_AGGREGATOR_DATA_DIR")
-    base = Path(base).expanduser().absolute()
-    repository = companion_repository(base)
-    return PrivateStore(base.resolve(), repository)
+def companion_staging(root):
+    """Write staging for companion files: inside the companion's git directory, so it is on the
+    same volume, never versioned and never a companion file."""
+    return git_dir_of(root) / (SKILL + "-staging")

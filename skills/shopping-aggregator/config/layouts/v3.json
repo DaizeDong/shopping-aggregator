@@ -1,0 +1,96 @@
+{
+  "layout_version": 2,
+  "skill": "shopping-aggregator",
+  "companion": {
+    "config": {
+      "nodes": {
+        "profile": {
+          "path": "profile.json",
+          "format": "json",
+          "description": "The buyer: market, ship-to, memberships, store credit, checkout permission per account, purchase defaults, risk cutoffs, travel defaults and preferences; overrides only."
+        },
+        "registry": {
+          "path": "registry.json",
+          "format": "json",
+          "description": "The optional sources this buyer has set up (MCP servers, REST APIs and local tools) and whether each is installed."
+        },
+        "forwarders": {
+          "path": "forwarders",
+          "entry": "{forwarder}.json",
+          "params": {"forwarder": "[a-z0-9][a-z0-9-]*"},
+          "format": "json",
+          "description": "One rate table per parcel forwarder the profile names, copied from the forwarder's own rate card."
+        },
+        "amazon-checkout-runner": {
+          "path": "runners/amazon_buy.py",
+          "format": "text",
+          "description": "Owner-supplied script that drives one retailer's checkout in a real browser when the automation browser is refused; run only when the registry lists it installed and the account allows agent checkout."
+        }
+      }
+    },
+    "secrets": {
+      "nodes": {
+        "billing-address": {
+          "path": "billing-address.json",
+          "format": "json",
+          "track": "versioned",
+          "recovery": "provision",
+          "writer": "owner",
+          "description": "The address the payment card is registered at, which may differ from the ship-to; read by an outside checkout tool, never by this skill's scripts."
+        },
+        "tool-credentials": {
+          "path": "tools.env",
+          "format": "text",
+          "track": "local",
+          "recovery": "credential-store",
+          "writer": "owner",
+          "description": "Credentials for the registry's sources as KEY=VALUE lines (UTF-8, no BOM), each key prefixed with its tool; machine-local."
+        }
+      }
+    },
+    "data": {
+      "nodes": {
+        "observations": {
+          "path": "observations",
+          "entry": "{machine}.jsonl",
+          "format": "jsonl",
+          "protect": true,
+          "schema": "reference/ledgers.md, Observations; synthetic example metrics/live-runs.jsonl.example",
+          "description": "What each run observed about each source and channel (outcome, detail, typed coverage gap), appended one row per source; read back to rank source refreshes. One lane per machine."
+        },
+        "purchases": {
+          "path": "purchases",
+          "entry": "{machine}.jsonl",
+          "format": "jsonl",
+          "protect": true,
+          "schema": "reference/ledgers.md, Purchases; synthetic example metrics/purchases.jsonl.example",
+          "description": "Every order action taken on the buyer's instruction, as append-only events that name the buyer's profile id. One lane per machine."
+        },
+        "people": {
+          "path": "people",
+          "type": "tree",
+          "writer": "owner",
+          "protect": true,
+          "description": "Companions of other buyers, one folder per person, each a complete companion with its own stamp, config, secrets and data; selected with --config-dir."
+        },
+        "archive": {
+          "path": "archive",
+          "type": "tree",
+          "writer": "importer",
+          "protect": true,
+          "description": "Frozen evidence that no tool reads: observation rows older than the current row schema that could not be reconciled, and storage review receipts."
+        }
+      }
+    }
+  },
+  "local": {
+    "nodes": {
+      "activity-cache": {
+        "path": "activity-cache.json",
+        "format": "json",
+        "rebuild": "python tools/verify_matrix.py",
+        "description": "Repository activity lookups for the online source matrix check; entries expire after seven days."
+      }
+    }
+  }
+}

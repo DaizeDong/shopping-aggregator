@@ -11,7 +11,7 @@ read live, dated and verified, and buy on your explicit instruction.
 [![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
 [![Version: v2.0.1](https://img.shields.io/badge/Version-v2.0.1-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Config Schema: v1](https://img.shields.io/badge/Config%20Schema-v1-informational)](CONFIG.md)
+[![Config Schema: v3](https://img.shields.io/badge/Config%20Schema-v3-informational)](CONFIG.md)
 [![Built with: skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet)](https://github.com/DaizeDong/skill-smith)
 <!-- /generated:badges -->
 
@@ -65,7 +65,7 @@ python skills/shopping-aggregator/scripts/verify_config.py --config-dir <clone> 
 
 Without a companion the skill still compares prices and asks for the buyer facts it
 needs, but it never submits an order itself. The companion's layout is declared in
-[storage.contract.json](storage.contract.json).
+[layout.json](layout.json), one tree with a description on every node.
 
 ## Limits
 

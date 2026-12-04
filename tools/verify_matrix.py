@@ -33,7 +33,7 @@ PORTED from market-intel (richer judgement; network gates honour --no-net):
   REPO      documented github.com/<owner>/<repo> + registry `repo` slugs exist (gh api, fail-closed).
             A doc'd repo that 404s => BLOCK; a bare/heuristic slug that 404s => WARN.
   GHACTIVE  every documented repo is alive (not archived) and pushed within 12mo (archived/404 BLOCK,
-            stale WARN, rate-limited bypass-as-WARN). Cached in PRIVATE companion data/cache/ (7d TTL).
+            stale WARN, rate-limited bypass-as-WARN). Cached in the companion's machine-local activity-cache (7d TTL).
   STAR      where a repo and an (NNk★) annotation co-occur, the count is within 25% (BLOCK on lie).
   DOCCOVER  a github repo in a LIVE (non-tombstone) shard row with no per-tool doc => WARN (anti-lost).
   STALE     a tool doc not re-verified in >9 months => WARN (anti-rot nomination).
@@ -70,7 +70,6 @@ pick it up, except a confirmed 404 (a hard fact) which BLOCKs.
 import datetime
 import json
 import os
-from pathlib import Path
 import re
 import subprocess
 import sys
@@ -79,11 +78,6 @@ from urllib.parse import urlsplit
 # Sibling modules in this tools/ directory are imported by bare name.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "skills", "shopping-aggregator", "scripts"))
-try:
-    from fleet_guards.runtime import companion_resolver  # noqa: E402
-except ImportError as exc:
-    raise ImportError('fleet_guards is not installed; run: pip install -e "$(git config --get fleet.guards)"') from exc
-_RESOLVER = companion_resolver(source_root=os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILLS = os.path.join(ROOT, "skills")
@@ -340,7 +334,7 @@ def count_table_rows(text):
 
 def run_checks():
     # Network observations require verified private storage; offline checks never use the cache.
-    gh_cache_path = _cache_path("gh-api-cache.json") if not NO_NET else None
+    gh_cache_path = _cache_path() if not NO_NET else None
     from delivery_check import delivery_errors
     for error in delivery_errors(ROOT):
         block("DELIVERY", error)
@@ -512,15 +506,17 @@ def run_checks():
     # A selection variable that is set but unusable makes the resolver fall through to another
     # candidate, which may be another person's root: block instead of checking the wrong file.
     _selection_problem = environment_problem()
-    _data_dir = None if _selection_problem else _RESOLVER.resolve_data_dir("shopping-aggregator")
     if _selection_problem:
         block("LIVERUNS", _selection_problem)
-    if _data_dir is not None:
-        _lanes = os.path.join(str(_data_dir), "metrics", "live-runs.jsonl.d")
-        for _lane in sorted(os.listdir(_lanes)) if os.path.isdir(_lanes) else []:
-            if _lane.endswith(".jsonl"):
-                _check_liveruns(os.path.join(_lanes, _lane),
-                                f"<private data dir>/metrics/live-runs.jsonl.d/{_lane}", required=False)
+    else:
+        from data_store import StorageError, companion_layout
+        try:
+            _lanes = sorted(companion_layout().entries("observations"))
+        except StorageError as exc:
+            block("LIVERUNS", str(exc))
+            _lanes = []
+        for _path, _params in _lanes:
+            _check_liveruns(str(_path), f"<companion observations>/{_path.name}", required=False)
 
     # ================================================================= PORTED CHECKS (market-intel)
     # ---- gather domain shard text + the full corpus repos can hide in ----
@@ -647,7 +643,7 @@ def run_checks():
     gh_cache = {}
     if gh_cache_path is not None and gh_cache_path.exists():
         try:
-            gh_cache = json.loads(read(_cache_path("gh-api-cache.json")))
+            gh_cache = json.loads(read(gh_cache_path))
         except (OSError, ValueError):
             warn("GHACTIVE", "private cache could not be read; fetching fresh observations")
             gh_cache = {}
@@ -721,7 +717,7 @@ def run_checks():
                              "checked_at": _now_iso}
             ghactive_results.append(entry)
             gh_cache[r] = entry
-        _write_cache("gh-api-cache.json", retained_activity_cache(gh_cache, repos, _now_ts))
+        _write_cache(retained_activity_cache(gh_cache, repos, _now_ts))
         if ghactive_results:
             _v = {v: 0 for v in ("PASS", "WARN", "BLOCK", "RATE_LIMITED")}
             for e in ghactive_results:
@@ -983,16 +979,17 @@ def run_checks():
             (block if _lvl == "block" else warn)(_code, _msg)
 
 
-def _cache_path(name):
-    """Resolve a cache destination in the companion data directory (path checks only, no fallback)."""
-    from data_store import prepare_store
-    return prepare_store().output_path(Path("cache") / name)
+def _cache_path():
+    """The machine-local `activity-cache` node of the selected companion (no in-repository fallback)."""
+    from data_store import companion_layout
+    return companion_layout().write_path("activity-cache")
 
 
-def _write_cache(name, cache):
-    """Recheck storage and atomically publish observations; write failures block the gate."""
-    from data_store import prepare_store
-    with prepare_store().atomic_writer(Path("cache") / name) as stream:
+def _write_cache(cache):
+    """Atomically publish observations beside the cache; write failures block the gate."""
+    from data_store import atomic_writer
+    path = _cache_path()
+    with atomic_writer(path, path.parent) as stream:
         json.dump(cache, stream, ensure_ascii=False, indent=2, sort_keys=True)
         stream.write("\n")
 

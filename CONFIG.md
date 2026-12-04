@@ -29,7 +29,7 @@ A forwarder's rate table has no public source, so it stays private next to the p
 
 ## Several Buyers
 
-Each buyer has a companion of their own. Another person's is usually `<companion>/people/<id>/`, created with `config_cli.py init --config-dir <companion>/people/<id>` and filled with `set`. Select it for a whole run by passing `--config-dir <that path>` to every `scripts/` command, because environment variables do not carry between an agent's tool calls, and by setting `SHOPPING_AGGREGATOR_CONFIG=<that path>` in the same command line as every `tools/` command, which follow only the environment. `verify_config.py --all` checks every `people/<id>/` companion too and fails when two share a `profile_id`. Leave `SHOPPING_AGGREGATOR_DATA_DIR` unset or equal to the selected companion's `data/`; a set-but-empty or set-but-missing selection variable stops every command. Every report names the `profile_id` it used, and a purchase row whose `profile_id` differs from the selected companion's is refused.
+Each buyer has a companion of their own. Another person's usually lives in the `people` node, `<companion>/data/people/<id>/`, created with `config_cli.py init --config-dir <companion>/data/people/<id>` and filled with `set`. Select it for a whole run by passing `--config-dir <that path>` to every `scripts/` command, because environment variables do not carry between an agent's tool calls, and by setting `SHOPPING_AGGREGATOR_CONFIG=<that path>` in the same command line as every `tools/` command, which follow only the environment. `verify_config.py --all` checks every companion in the `people` node too and fails when two share a `profile_id`. `SHOPPING_AGGREGATOR_DATA_DIR` is retired and stops every command while it is set, as does a set-but-empty or set-but-missing `SHOPPING_AGGREGATOR_CONFIG`. Every report names the `profile_id` it used, and a purchase row whose `profile_id` differs from the selected companion's is refused.
 
 ## Changing a Profile
 
@@ -148,7 +148,7 @@ python skills/shopping-aggregator/scripts/config_cli.py doctor
 | Pointer | Type | Default | Scope | Override | Description |
 |---|---|---|---|---|---|
 | `/tools` | array of object | `[]` | per-machine |  | Installed or tried sources (MCP servers, REST and python-lib tools); an absent tool is a coverage gap, not a guess. |
-| `/tools/*/slug` | string | required | per-machine |  | Tool slug; per-tool templates live in tools/<slug>/ and credentials in secrets/<slug>.env. |
+| `/tools/*/slug` | string | required | per-machine |  | Tool slug; its credentials, when it needs any, are KEY=VALUE lines in the companion's secrets/tools.env. |
 | `/tools/*/installed` | boolean | required | per-machine |  | Whether the tool works on this machine. |
 | `/tools/*/transport` | string or null: `"stdio"`, `"http"`, `"sse"`, `"rest"`, `"python-lib"`, `null` | `null` | per-machine |  | How the tool is reached; null when not recorded. |
 | `/tools/*/notes` | string or null | `null` | per-machine |  | Free text about setup or limits; never a credential. |
@@ -189,7 +189,7 @@ Each file `config/forwarders/*.json` is one item; the file name is its key.
 <!-- generated:config-assets -->
 | Asset | Path | Format | Required | Description |
 |---|---|---|---|---|
-| `amazon_checkout_runner` | `tools/amazon-checkout-runner/amazon_buy.py` | text | no | Owner-supplied script that drives Amazon checkout in a real browser when the automation browser is refused; used only when registry /tools lists it installed and the profile's amazon.com account allows agent checkout. |
+| `amazon_checkout_runner` | `config/runners/amazon_buy.py` | text | no | Owner-supplied script that drives Amazon checkout in a real browser when the automation browser is refused; used only when registry /tools lists it installed and the profile's amazon.com account allows agent checkout. |
 <!-- /generated:config-assets -->
 
 ## Secrets
@@ -199,7 +199,7 @@ Resolved only inside a run, first present source first; never printed.
 
 | Secret | Sources in Order | Description |
 |---|---|---|
-| `billing_address` | `artifact:secrets-billing-address` | The address the payment card is registered at, read only by an external checkout tool; no script of this skill resolves it. |
+| `billing_address` | `node:billing-address` | The address the payment card is registered at, read only by an external checkout tool; no script of this skill resolves it. |
 <!-- /generated:config-secrets -->
 
 ## Environment
@@ -215,4 +215,6 @@ Resolved only inside a run, first present source first; never printed.
 
 <!-- generated:config-versions -->
 - Schema 1 (transform): Adopt config.schema.json: profile.json and registry.json move to config/, each forwarder rate table to config/forwarders/<name>.json, and the people/ README is retired.
+- Schema 2 (transform): Move each per-machine ledger lane to data/observations/<machine>.jsonl or data/purchases/<machine>.jsonl; a lane not named by a machine id becomes the legacy lane.
+- Schema 3 (layout): Adopt layout.json: unreconciled rows and storage receipts move to data/archive/, the checkout runner to config/runners/, tool credentials to secrets/tools.env, the activity cache and write staging leave the companion, and placeholder files go.
 <!-- /generated:config-versions -->

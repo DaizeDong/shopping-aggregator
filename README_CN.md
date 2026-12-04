@@ -10,7 +10,7 @@
 [![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
 [![Version: v2.0.1](https://img.shields.io/badge/Version-v2.0.1-blue)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
-[![Config Schema: v1](https://img.shields.io/badge/Config%20Schema-v1-informational)](CONFIG.md)
+[![Config Schema: v3](https://img.shields.io/badge/Config%20Schema-v3-informational)](CONFIG.md)
 [![Built with: skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet)](https://github.com/DaizeDong/skill-smith)
 <!-- /generated:badges -->
 
@@ -44,7 +44,7 @@ python skills/shopping-aggregator/scripts/config_cli.py doctor --config-dir <clo
 python skills/shopping-aggregator/scripts/verify_config.py --config-dir <clone>   # 配置填好后显示 READY
 ```
 
-没有伴生仓也能比价，缺什么买家信息会直接问你，只是它自己永远不会提交订单。伴生仓的目录结构在 [storage.contract.json](storage.contract.json) 里声明。
+没有伴生仓也能比价，缺什么买家信息会直接问你，只是它自己永远不会提交订单。伴生仓的目录结构在 [layout.json](layout.json) 里声明，是一棵每个节点都带说明的树。
 
 ## 局限
 

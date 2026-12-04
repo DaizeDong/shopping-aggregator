@@ -163,7 +163,7 @@ refresh material at all.
 ## Feedback loop
 
 The skill writes each source outcome and in-scope channel gap to the **private** `live-runs.jsonl` during real runs
-(see SKILL.md Step 7), through `scripts/ledger.py`, at `<companion>/data/metrics/live-runs.jsonl.d/<machine id>.jsonl` (one lane per machine)
+(see SKILL.md Step 7), through `scripts/ledger.py`, into the companion's `observations` node, `<companion>/data/observations/<machine id>.jsonl` (one lane per machine)
 ([ledgers](ledgers.md)). That file is DATA in the verified PRIVATE versioned companion, because its
 lines record what a real person priced and where it shipped. The repo ships the shape only (`metrics/live-runs.jsonl.example`).
 
@@ -176,9 +176,9 @@ reconcile them against the private evidence rather than guessing from free text.
 
 The refresh-protocol **must** read this file as a prioritization input. Run the ranking tool (replaces
 the old hand-run `jq | sort | uniq -c` one-liner, one deterministic, weighted definition shared by
-the protocol and the gate). It reads the root the environment selects (a set `SHOPPING_AGGREGATOR_DATA_DIR` first, then
-`SHOPPING_AGGREGATOR_CONFIG`, else the resolver's default), so rank each person's root separately, with the variable or with
-`--file <root>/data/metrics/live-runs.jsonl.d` (every lane):
+the protocol and the gate). It reads the companion the environment selects (`SHOPPING_AGGREGATOR_CONFIG`, else the proven
+sibling), so rank each person's companion separately, with the variable or with
+`--file <companion>/data/observations` (every lane):
 
 ```bash
 python tools/refresh_priority.py            # ranked source table (default)

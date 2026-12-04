@@ -6,10 +6,11 @@
     python scripts/ledger.py append live-runs --row '{"domain": ...}'   (POSIX shells only)
     python scripts/ledger.py check [live-runs|purchases|all] [--config-dir <root>]
 
-Ledgers live in <companion>/data/: metrics/live-runs.jsonl.d/ (what a run observed about sources)
-and purchases.jsonl.d/ (every order action taken on the buyer's instruction). Each is a directory
-of per-machine lanes: a write appends to <ledger>.d/<CLAUDE_MACHINE_ID>.jsonl (an unset id refuses
-the write; there is no default lane) and check reads every lane. The companion is selected
+The ledgers are the layout.json nodes `observations` (live-runs: what a run observed about sources)
+and `purchases` (every order action taken on the buyer's instruction), today data/observations/ and
+data/purchases/ in the companion. Each is a collection of per-machine lanes: a write appends to this
+machine's <CLAUDE_MACHINE_ID>.jsonl (an unset id refuses the write; there is no default lane) and
+check reads every lane, the legacy lane included. The companion is selected
 exactly as the loader selects it (--config-dir, SHOPPING_AGGREGATOR_CONFIG, then the proven sibling;
 scripts/skill_config.py), and the write is refused when the environment would send the tools/
 commands to a different companion (scripts/config_selection.py). Environment variables do not survive between an
@@ -20,8 +21,8 @@ Reading degrades; writing fails closed. A row is validated against scripts/confi
 anything is opened, and the writer refuses even what the checker only warns about. A purchase row
 must name the selected companion's profile /profile_id itself: the writer never fills it in, because a default
 would file one person's order under whichever root happened to be selected. Writes go through
-scripts/data_store.py, which keeps the destination inside the root's data/ in a separate
-versioned companion outside this repository (path checks only, no runtime visibility proof) and
+scripts/data_store.py, which keeps the destination inside a separate versioned companion outside
+this repository (path checks only, no runtime visibility proof) and
 replaces the file atomically, under a lock kept in that repository's git directory, so concurrent
 appends cannot drop each other's rows. Rows are read and written as UTF-8 whatever the console's
 code page, and the three characters that str.splitlines() treats as line breaks are escaped, so
@@ -35,7 +36,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import subprocess
 import sys
 import time
 
@@ -44,12 +44,13 @@ from machine_role import machine_id
 REPO = Path(__file__).resolve().parents[3]
 from config_schema import live_run_problems, loads_strict, purchase_problems  # noqa: E402
 from config_selection import load, selection_checks  # noqa: E402
-from data_store import StorageError, prepare_store  # noqa: E402
+from data_store import (StorageError, atomic_writer, checked_companion_path, companion_layout,  # noqa: E402
+                        companion_staging, git_dir_of)
 import skill_config  # noqa: E402
 
 LEDGERS = {
-    "live-runs": (Path("metrics") / "live-runs.jsonl.d", live_run_problems),
-    "purchases": (Path("purchases.jsonl.d"), purchase_problems),
+    "live-runs": ("observations", live_run_problems),
+    "purchases": ("purchases", purchase_problems),
 }
 LINE_BREAKS = {" ": "\\u2028", " ": "\\u2029", "\u0085": "\\u0085"}
 
@@ -136,15 +137,6 @@ class LedgerLock:
             pass
 
 
-def git_dir_of(root):
-    env = {key: value for key, value in os.environ.items() if not key.upper().startswith("GIT_")}
-    result = subprocess.run(["git", "-C", str(root), "rev-parse", "--absolute-git-dir"],
-                            capture_output=True, text=True, timeout=60, env=env)
-    if result.returncode != 0 or not result.stdout.strip():
-        raise StorageError("The selected root is not inside a git repository")
-    return Path(result.stdout.strip())
-
-
 def selected(config_dir):
     """(root, source, profile_id) of the loaded companion; raises StorageError when it does not load."""
     try:
@@ -154,16 +146,12 @@ def selected(config_dir):
     return cfg.root, cfg.source, cfg.get("profile", "/profile_id")
 
 
-def checked_data_dir(root, source):
-    data_dir = root / "data"
-    if not data_dir.is_dir():
-        raise StorageError("The selected companion has no data/ directory")
-    from fleet_guards.runtime import companion_resolver
-    resolver = companion_resolver(source_root=REPO)
-    for name, ok, detail in selection_checks(root, source, resolver.resolve_data_dir):
+def checked_layout(root, source):
+    """The layout bound to the loaded companion, after the selection checks."""
+    for name, ok, detail in selection_checks(root, source):
         if not ok:
             raise StorageError("%s: %s" % (name, detail))
-    return data_dir
+    return companion_layout(root)
 
 
 def read_row(row_text, row_file):
@@ -194,7 +182,7 @@ def encode_row(row):
 
 
 def append(kind, row, config_dir):
-    lanes, validate = LEDGERS[kind]
+    address, validate = LEDGERS[kind]
     row = dict(row)
     if row.get("ts") is None or row.get("ts") == "":
         row["ts"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -205,14 +193,18 @@ def append(kind, row, config_dir):
     if kind == "purchases" and row["profile_id"] != profile_id:
         raise Refused("the row's profile_id is not the selected companion's; select that person's "
                       "companion with --config-dir")
-    relative = lanes / (machine_id() + ".jsonl")
-    store = prepare_store(base=checked_data_dir(root, how))
-    target = store.output_path(relative)
+    os.environ["CLAUDE_MACHINE_ID"] = machine_id()  # the layout binds the lane from it; HKCU counts too
+    try:
+        target = checked_layout(root, how).write_path(address)
+    except ValueError as exc:  # a LayoutError, such as a machine id outside the lane pattern
+        raise StorageError(str(exc)) from None
+    target = checked_companion_path(target, root)
     with LedgerLock(target, git_dir_of(root)):
         existing = target.read_bytes() if target.is_file() else b""
         if existing and not existing.endswith(b"\n"):
             existing += b"\n"
-        store.write_bytes(relative, existing + encode_row(row))
+        with atomic_writer(target, companion_staging(root), binary=True) as stream:
+            stream.write(existing + encode_row(row))
     print("appended 1 %s row -> %s (companion resolved via %s)" % (kind, target, how))
 
 
@@ -227,9 +219,10 @@ def check(kind, config_dir):
     root, profile_id = cfg.root, cfg.get("profile", "/profile_id")
     print("  resolved via %s -> %s" % (cfg.source, root))
     failed = 0
+    lay = companion_layout(root)
     for name in (LEDGERS if kind == "all" else [kind]):
-        lanes, validate = LEDGERS[name]
-        paths = sorted((root / "data" / lanes).glob("*.jsonl"))
+        address, validate = LEDGERS[name]
+        paths = sorted(path for path, _ in lay.entries(address))
         if not paths:
             print("  [SKIP] %s: no ledger yet" % name)
             continue
