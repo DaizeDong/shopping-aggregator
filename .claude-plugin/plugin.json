@@ -1,6 +1,6 @@
 {
   "name": "shopping-aggregator",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Use when comparing consumer prices, judging a deal or when to buy, finding the cheapest hotel or flight, or buying on instruction. Not for seller-side market research.",
   "author": {
     "name": "DaizeDong"
