@@ -38,7 +38,7 @@ Run `git -C <companion> pull --rebase` first, then change one value with `config
 ## First Setup
 
 <!-- generated:config-setup -->
-Discovery: `--config-dir`, then `SHOPPING_AGGREGATOR_CONFIG`, then `SHOPPING_AGGREGATOR_DATA_DIR` when it ends in `data`, then a proven sibling `shopping-aggregator-config`.
+Discovery: `--config-dir`, then `SHOPPING_AGGREGATOR_CONFIG`, then a proven sibling `shopping-aggregator-config`; `SHOPPING_AGGREGATOR_DATA_DIR` is retired and refused.
 
 ```bash
 python skills/shopping-aggregator/scripts/config_cli.py init --config-dir <private-clone>
