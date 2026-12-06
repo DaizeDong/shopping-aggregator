@@ -1,6 +1,6 @@
 {
   "name": "shopping-aggregator",
-  "version": "3.0.2",
+  "version": "3.1.0",
   "description": "Compares checkout prices across stores, checks price history, and compares hotel and flight costs. Use for “where should I buy this?”, “is this a good deal?”, 帮我比价、查历史价或下单。",
   "author": {
     "name": "DaizeDong"

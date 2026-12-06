@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.1.0] - 2026-12-06
+
+### Added
+
+- Install the plugin from its repository marketplace in Claude Code. Both READMEs also include the skills CLI command and explain what a private buyer profile requires.
+- Compare five shopping skills by task and output using their own documentation. Both languages render the same source data.
+
+### Changed
+
+- The skill and plugin listings share one bilingual description. The README lead explains how the skill ranks checkout totals and reports gaps in coverage.
+
 ## [3.0.2] - 2026-12-04
 
 ### Fixed
