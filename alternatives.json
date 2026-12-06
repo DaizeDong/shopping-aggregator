@@ -107,10 +107,10 @@
     {
       "date": "2026-12-06",
       "result": {
-        "en": "At 12:00 UTC on the synthetic quote’s sample date, the airfare calculator returned USD 140.00 for a USD 100 fare, USD 10 tax, USD 20 checked baggage and USD 10 seat selection.",
-        "zh-CN": "按合成报价样例当天的 UTC 12:00 计算，票价 100 美元，加上 10 美元税费、20 美元托运行李费和 10 美元选座费，合计 140.00 美元。"
+        "en": "With the synthetic quote evaluated at 12:00 UTC on 2030-01-02, the airfare calculator returned USD 140.00 for a USD 100 fare, USD 10 tax, USD 20 checked baggage and USD 10 seat selection.",
+        "zh-CN": "把评估时间固定在 2030 年 1 月 2 日 UTC 12:00，票价 100 美元，加上 10 美元税费、20 美元托运行李费和 10 美元选座费，合计 140.00 美元。"
       },
-      "evidence": "skills/shopping-aggregator/scripts/flight-quote-fixture.json"
+      "evidence": "skills/shopping-aggregator/reference/domains/air-travel.md#reproduce-the-sample-total"
     },
     {
       "date": "2026-12-06",

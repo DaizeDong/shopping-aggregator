@@ -38,8 +38,8 @@
 
 资料核对日期为 2026-12-06，项目链接指向各自的说明。
 
-- 按合成报价样例当天的 UTC 12:00 计算，票价 100 美元，加上 10 美元税费、20 美元托运行李费和 10 美元选座费，合计 140.00 美元。 (2026-12-06, [证据](skills/shopping-aggregator/scripts/flight-quote-fixture.json))
-- 在全新的配置下，Claude Code 2.1.337 从本地仓库安装并启用了这个插件。复现命令为 `claude plugin install shopping-aggregator --marketplace ./`。 (2026-12-06, [证据](.claude-plugin/marketplace.json))
+- 把评估时间固定在 2030 年 1 月 2 日 UTC 12:00，票价 100 美元，加上 10 美元税费、20 美元托运行李费和 10 美元选座费，合计 140.00 美元。 (2026-12-06, [证据](skills/shopping-aggregator/reference/domains/air-travel.md#reproduce-the-sample-total))
+- 在全新的配置下，Claude Code 2.1.337 从本地仓库安装并启用了这个插件。复现命令为 `claude plugin install shopping-aggregator --marketplace ./`。 (2026-12-06, [marketplace.json](.claude-plugin/marketplace.json))
 <!-- /generated:comparison -->
 
 ## 安装

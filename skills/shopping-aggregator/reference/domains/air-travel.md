@@ -72,7 +72,15 @@ re-open the selected offers and substantiate those declarations. Only then may
 `comparable_total` support ranking among the selected verified offers; it never
 proves a global market minimum.
 
-## Report and retain evidence
+## Reproduce the Sample Total
+
+Run this from the skill's `scripts` directory. The sample clock is one hour after the fixture's quotes were collected.
+
+```bash
+python -c "import json; from datetime import datetime, timezone; from pathlib import Path; from flight_cost import assess_total; quote = json.loads(Path('flight-quote-fixture.json').read_text()); print(assess_total(quote, now=datetime(2030, 1, 2, 12, tzinfo=timezone.utc)))"
+```
+
+## Report and Retain Evidence
 
 Show the airport/date search coverage, itinerary and variant, selected seller,
 fare brand, bag allowance, restrictions, currency, total, dated source links,

@@ -47,8 +47,8 @@ It is not:
 
 Project documentation checked on 2026-12-06.
 
-- At 12:00 UTC on the synthetic quote’s sample date, the airfare calculator returned USD 140.00 for a USD 100 fare, USD 10 tax, USD 20 checked baggage and USD 10 seat selection. (2026-12-06, [evidence](skills/shopping-aggregator/scripts/flight-quote-fixture.json))
-- Claude Code 2.1.337 installed and enabled this plugin from a local checkout in a fresh configuration with `claude plugin install shopping-aggregator --marketplace ./`. (2026-12-06, [evidence](.claude-plugin/marketplace.json))
+- With the synthetic quote evaluated at 12:00 UTC on 2030-01-02, the airfare calculator returned USD 140.00 for a USD 100 fare, USD 10 tax, USD 20 checked baggage and USD 10 seat selection. (2026-12-06, [evidence](skills/shopping-aggregator/reference/domains/air-travel.md#reproduce-the-sample-total))
+- Claude Code 2.1.337 installed and enabled this plugin from a local checkout in a fresh configuration with `claude plugin install shopping-aggregator --marketplace ./`. (2026-12-06, [marketplace.json](.claude-plugin/marketplace.json))
 <!-- /generated:comparison -->
 
 ## Install
