@@ -1,6 +1,6 @@
 ---
 name: shopping-aggregator
-description: "Compare prices, judge a deal or when to buy, find the cheapest hotel or flight, buy on instruction. 比价, 查历史价, 全网最低价, 凑单, 订酒店, 机票比价, 帮我买, 帮我下单."
+description: "Compares checkout prices across stores, checks price history, and compares hotel and flight costs. Use for “where should I buy this?”, “is this a good deal?”, 帮我比价、查历史价或下单。"
 ---
 
 # shopping-aggregator

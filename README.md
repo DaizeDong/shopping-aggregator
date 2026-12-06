@@ -4,8 +4,7 @@
 **English** | [简体中文](README_CN.md)
 <!-- /generated:languages -->
 
-Compare consumer purchases by what you would actually pay at checkout, with every price
-read live, dated and verified, and buy on your explicit instruction.
+A price comparison skill for Claude Code that helps shoppers find the lowest verified checkout total across stores.
 
 <!-- generated:badges -->
 [![Claude Code: Skill](https://img.shields.io/badge/Claude%20Code-Skill-D97757)](https://docs.claude.com/en/docs/claude-code/skills)
@@ -15,17 +14,7 @@ read live, dated and verified, and buy on your explicit instruction.
 [![Built with: skill-smith](https://img.shields.io/badge/Built%20with-skill--smith-blueviolet)](https://github.com/DaizeDong/skill-smith)
 <!-- /generated:badges -->
 
-## What It Is
-
-shopping-aggregator is a Claude Code skill for consumer buying decisions: where to buy a
-product, whether a price is a good deal, whether to wait for a sale, and which flight or
-hotel rate is really cheapest. It routes a buy intent to the shopping domains in its
-[source index](skills/shopping-aggregator/reference/sources-index.md) (US retail, Taobao
-and JD, cross-border, coupons and extensions, travel and more), delegates live reads and
-price history to the tools already on your host (Playwright, BigGo, Keepa and others), and
-adds the shopping layer: matching the exact variant, ranking by landed cost after verified
-discounts, grading seller and evidence, testing coupons in the cart, and listing every
-channel it could not reach.
+Ask where to buy a particular model or whether to wait for a sale. The skill checks the same variant at each store, adds shipping, tax and duty, and counts discounts that work in the cart. You get a dated ranking with stock and seller details. It shows delayed cashback separately, flags unknown costs and lists stores it could not check. For buy-or-wait decisions, it looks for price history.
 
 Each buyer's market, memberships and checkout permissions live in a PRIVATE companion
 repository, so the same skill can buy for several people without mixing their profiles or
@@ -44,16 +33,41 @@ It is not:
   instruction, never redeems cashback for you, and hands lodging and flights off before
   any booking.
 
+## Alternatives
+
+<!-- generated:comparison -->
+| Project | When to Use It | What You Get |
+|---|---|---|
+| **[shopping-aggregator](skills/shopping-aggregator/SKILL.md)** | Compare checkout totals for the same product, or compare hotel rates and airfares | Ranked offers with seller, stock, cart-tested discounts and gaps in coverage |
+| [Claude the Price Hunter](https://github.com/gustavohsouza/claude-the-price-hunter#what-it-does) | Find the same product on Brazilian marketplaces by text or photo | Totals after shipping, taxes and coupons, with carts prepared for the cheapest and fastest options |
+| [Firecrawl Shop](https://github.com/firecrawl/skills/blob/main/skills/workflows/firecrawl-shop/SKILL.md) | Choose a product within a budget using retailer pages and reviews | A sourced recommendation comparing models, sellers, prices and review findings |
+| [maishou](https://github.com/aahl/skills/blob/main/skills/maishou/SKILL.md) | Search Chinese marketplaces such as Taobao, JD.com and Pinduoduo by keyword | Prices and coupons, with a detail lookup for the purchase link |
+| [PriceWin Price Comparison](https://github.com/Price-Win/pricewin-skills-hub/blob/main/skills/pricewin-price-comparison/SKILL.md) | Compare hotel rates for specific dates through the PriceWin MCP server | Rates by booking site, with cancellation deadlines for OpenTravel rate plans |
+| [claude-buy-skill](https://github.com/kirvahe/claude-buy-skill#features) | Research products by name, photo or description using a Spain store preset | Unit prices and price history, with separate modes for research, adding to cart and checkout |
+
+Project documentation checked on 2026-12-06.
+
+- At 12:00 UTC on the synthetic quote’s sample date, the airfare calculator returned USD 140.00 for a USD 100 fare, USD 10 tax, USD 20 checked baggage and USD 10 seat selection. (2026-12-06, [evidence](skills/shopping-aggregator/scripts/flight-quote-fixture.json))
+- Claude Code 2.1.337 installed and enabled this plugin from a local checkout in a fresh configuration with `claude plugin install shopping-aggregator --marketplace ./`. (2026-12-06, [evidence](.claude-plugin/marketplace.json))
+<!-- /generated:comparison -->
+
 ## Install
+
+The first command runs inside Claude Code 2.1.275 or later. Run the second in a terminal to install with the skills CLI.
 
 <!-- generated:install -->
 ```text
-/plugin install github:DaizeDong/shopping-aggregator
+/plugin install shopping-aggregator --marketplace DaizeDong/shopping-aggregator
+```
+
+```bash
+npx skills add DaizeDong/shopping-aggregator
 ```
 <!-- /generated:install -->
 
-The skill's scripts need `jsonschema>=4.17` and the `fleet_guards` package from a local
-fleet-guards checkout. Create an empty PRIVATE repository for your companion, clone it, then:
+For a price comparison, give the agent a browser or a retailer data source it can read. It can ask for your destination and preferences as needed. Saved profiles, order records and agent checkout require a private companion.
+
+To configure one, run the commands below from a clone of this repository. You need Python, `jsonschema>=4.17` and a local fleet-guards checkout whose path is set in the `fleet.guards` Git configuration. Use an empty private repository you have cloned as `<clone>`.
 
 ```bash
 pip install "jsonschema>=4.17"
@@ -63,9 +77,7 @@ python skills/shopping-aggregator/scripts/config_cli.py doctor --config-dir <clo
 python skills/shopping-aggregator/scripts/verify_config.py --config-dir <clone>   # READY once the profile is filled
 ```
 
-Without a companion the skill still compares prices and asks for the buyer facts it
-needs, but it never submits an order itself. The companion's layout is declared in
-[layout.json](layout.json), one tree with a description on every node.
+See [layout.json](layout.json) for the companion directory structure.
 
 ## Limits
 

@@ -1,0 +1,27 @@
+{
+  "name": "shopping-aggregator",
+  "owner": {
+    "name": "DaizeDong"
+  },
+  "metadata": {
+    "description": "Compares checkout prices across stores, checks price history, and compares hotel and flight costs. Use for “where should I buy this?”, “is this a good deal?”, 帮我比价、查历史价或下单。"
+  },
+  "plugins": [
+    {
+      "name": "shopping-aggregator",
+      "source": "./",
+      "description": "Compares checkout prices across stores, checks price history, and compares hotel and flight costs. Use for “where should I buy this?”, “is this a good deal?”, 帮我比价、查历史价或下单。",
+      "tags": [
+        "price-comparison",
+        "shopping",
+        "price-history",
+        "coupons",
+        "landed-cost",
+        "cross-border-shopping",
+        "airfare",
+        "hotels",
+        "online-shopping"
+      ]
+    }
+  ]
+}

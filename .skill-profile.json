@@ -5,6 +5,9 @@
   "selected": {
     "ROADMAP.md": {
       "why": "committed public work"
+    },
+    "alternatives.json": {
+      "why": "Buyers compare shopping skills by task and output. Recheck the linked documentation when a listed capability changes and regenerate both READMEs."
     }
   },
   "pending": {},

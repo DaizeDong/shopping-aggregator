@@ -1,0 +1,124 @@
+{
+  "checked": "2026-12-06",
+  "criteria": [
+    {
+      "id": "task",
+      "label": {
+        "en": "When to Use It",
+        "zh-CN": "适用场景"
+      }
+    },
+    {
+      "id": "output",
+      "label": {
+        "en": "What You Get",
+        "zh-CN": "能查到什么"
+      }
+    }
+  ],
+  "projects": [
+    {
+      "name": "shopping-aggregator",
+      "url": "skills/shopping-aggregator/SKILL.md",
+      "self": true,
+      "values": {
+        "task": {
+          "en": "Compare checkout totals for the same product, or compare hotel rates and airfares",
+          "zh-CN": "比较同款商品的到手价，也能比酒店房价和机票"
+        },
+        "output": {
+          "en": "Ranked offers with seller, stock, cart-tested discounts and gaps in coverage",
+          "zh-CN": "按总价排序，列出卖家、库存、购物车里生效的优惠，以及没查到的渠道"
+        }
+      }
+    },
+    {
+      "name": "Claude the Price Hunter",
+      "url": "https://github.com/gustavohsouza/claude-the-price-hunter#what-it-does",
+      "values": {
+        "task": {
+          "en": "Find the same product on Brazilian marketplaces by text or photo",
+          "zh-CN": "用文字或照片在巴西电商平台找同款"
+        },
+        "output": {
+          "en": "Totals after shipping, taxes and coupons, with carts prepared for the cheapest and fastest options",
+          "zh-CN": "算上运费、税费和优惠，分别为总价最低和送达最快的方案备好购物车"
+        }
+      }
+    },
+    {
+      "name": "Firecrawl Shop",
+      "url": "https://github.com/firecrawl/skills/blob/main/skills/workflows/firecrawl-shop/SKILL.md",
+      "values": {
+        "task": {
+          "en": "Choose a product within a budget using retailer pages and reviews",
+          "zh-CN": "参考商家页面和评测，在预算内挑商品"
+        },
+        "output": {
+          "en": "A sourced recommendation comparing models, sellers, prices and review findings",
+          "zh-CN": "给出推荐理由和来源，列出型号、卖家、价格和评价要点"
+        }
+      }
+    },
+    {
+      "name": "maishou",
+      "url": "https://github.com/aahl/skills/blob/main/skills/maishou/SKILL.md",
+      "values": {
+        "task": {
+          "en": "Search Chinese marketplaces such as Taobao, JD.com and Pinduoduo by keyword",
+          "zh-CN": "按关键词搜索淘宝、京东、拼多多等平台"
+        },
+        "output": {
+          "en": "Prices and coupons, with a detail lookup for the purchase link",
+          "zh-CN": "可查价格和优惠券，再按商品编号取购买链接"
+        }
+      }
+    },
+    {
+      "name": "PriceWin Price Comparison",
+      "url": "https://github.com/Price-Win/pricewin-skills-hub/blob/main/skills/pricewin-price-comparison/SKILL.md",
+      "values": {
+        "task": {
+          "en": "Compare hotel rates for specific dates through the PriceWin MCP server",
+          "zh-CN": "通过 PriceWin MCP 服务查询指定日期的酒店房价"
+        },
+        "output": {
+          "en": "Rates by booking site, with cancellation deadlines for OpenTravel rate plans",
+          "zh-CN": "按预订平台列出房价，OpenTravel 房价方案还可查取消期限"
+        }
+      }
+    },
+    {
+      "name": "claude-buy-skill",
+      "url": "https://github.com/kirvahe/claude-buy-skill#features",
+      "values": {
+        "task": {
+          "en": "Research products by name, photo or description using a Spain store preset",
+          "zh-CN": "按名称、照片或描述查商品，内置西班牙商店配置"
+        },
+        "output": {
+          "en": "Unit prices and price history, with separate modes for research, adding to cart and checkout",
+          "zh-CN": "比较单价和历史价，可选择只查资料、加购物车或结账"
+        }
+      }
+    }
+  ],
+  "measured": [
+    {
+      "date": "2026-12-06",
+      "result": {
+        "en": "At 12:00 UTC on the synthetic quote’s sample date, the airfare calculator returned USD 140.00 for a USD 100 fare, USD 10 tax, USD 20 checked baggage and USD 10 seat selection.",
+        "zh-CN": "按合成报价样例当天的 UTC 12:00 计算，票价 100 美元，加上 10 美元税费、20 美元托运行李费和 10 美元选座费，合计 140.00 美元。"
+      },
+      "evidence": "skills/shopping-aggregator/scripts/flight-quote-fixture.json"
+    },
+    {
+      "date": "2026-12-06",
+      "result": {
+        "en": "Claude Code 2.1.337 installed and enabled this plugin from a local checkout in a fresh configuration with `claude plugin install shopping-aggregator --marketplace ./`.",
+        "zh-CN": "在全新的配置下，Claude Code 2.1.337 从本地仓库安装并启用了这个插件。复现命令为 `claude plugin install shopping-aggregator --marketplace ./`。"
+      },
+      "evidence": ".claude-plugin/marketplace.json"
+    }
+  ]
+}
