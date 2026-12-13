@@ -60,6 +60,7 @@ index points to the **how-to**. To use a tool, find its slug here and read **onl
 - [小红书 (Xiaohongshu / RedNote)](xiaohongshu.md), ④ free · 生活方式+测评社区（值不值得买）；**非价格源**，多软广需交叉核验
 
 ## ai-shopping-assistants
+- [Shop Nobi](shop-nobi.md), ① public US product discovery · optional E3 leads; verify at the retailer
 - ★ [Perplexity Shopping](perplexity-shopping.md), ① Pro $20/mo · conversational AI w/ PayPal checkout (US)
 
 ## claude-mcps
