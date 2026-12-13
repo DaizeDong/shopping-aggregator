@@ -5,6 +5,7 @@ Rufus, Alexa shopping, Klarna AI, Daydream.
 
 | tool | status (2026-06) | strength | gotcha |
 |---|---|---|---|
+| **Shop Nobi** ([shop-nobi.md](../tools/shop-nobi.md)) | public remote MCP | optional U.S. product discovery | E3 lead; verify the exact offer with the retailer |
 | **Perplexity Shopping** ([perplexity-shopping.md](../tools/perplexity-shopping.md)) | ✓ live, expanding | conversational price/compare/reviews; 5000+ merchants via PayPal in-app checkout (Nov 2025) | **US-only checkout**; in-app buy requires Pro $20/mo; reviews can be hallucinated, verify against source |
 | **ChatGPT Shopping** | ⚠ rolled back to discovery-only Mar 2026 | conversational product discovery, links to retailers | Instant Checkout (Sept 2025) **was reversed Mar 2026**, now ChatGPT shows products but checkout is back to the merchant; OpenAI tightened guardrails after merchant disputes |
 | **Amazon Rufus** | ✗ sunset 2026-05-13 | (was) in-PDP AI Q&A on Amazon | folded into **Alexa+ Shopping Agent** (replacement); functionality preserved but UX different |
